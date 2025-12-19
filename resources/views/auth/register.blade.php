@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IW Parking - Sign up</title>
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <script src="{{ asset('js/app.js') }}"></script>
+
+</head>
+<body>
+
+  <div id="signupPage" class="page-container active">
+    <div class="page-title">Sign up</div>
+
+    <div class="page">
+      <div class="logo">
+        <span class="dots">•••</span>
+        <span class="red">IW</span>
+        <span>Parking</span>
+      </div>
+
+      <div class="content">
+        <div class="illustration-box">
+          <div class="scene">
+            <div class="person-figure sitting">
+              <div class="fig-head">
+                <div class="fig-hair"></div>
+              </div>
+              <div class="fig-body">
+                <div class="fig-arm left"></div>
+                <div class="fig-arm right"></div>
+              </div>
+              <div class="fig-legs">
+                <div class="fig-leg left"></div>
+                <div class="fig-leg right"></div>
+              </div>
+            </div>
+
+            <div class="machine">
+              <div class="machine-screen">
+                <div class="screen-avatar"></div>
+                <div class="screen-line"></div>
+                <div class="screen-line" style="width:40px"></div>
+              </div>
+              <div class="machine-buttons">
+                <div class="machine-button"></div>
+                <div class="machine-button"></div>
+                <div class="machine-button"></div>
+              </div>
+              <div class="machine-slot"></div>
+            </div>
+
+            <div class="person-figure">
+              <div class="fig-head">
+                <div class="fig-hair"></div>
+              </div>
+              <div class="fig-body">
+                <div class="fig-arm left"></div>
+                <div class="fig-arm right"></div>
+              </div>
+              <div class="fig-legs">
+                <div class="fig-leg left"></div>
+                <div class="fig-leg right"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-box">
+          <h1>Sign up now</h1>
+          <p>Fill in the form below to get instant access</p>
+
+          <div class="signup-as">
+            Sign up as:<br />
+            <label>
+              <input type="radio" name="role" value="user" checked />
+              User
+            </label>
+            <label>
+              <input type="radio" name="role" value="vendor" />
+              Vendor
+            </label>
+          </div>
+
+          <form id="signupForm" action="{{route('addUSER')}}" method="POST">
+            @csrf
+            <div class="row">
+              <div class="field">
+                <input name="name" id="name" type="text" placeholder="Name" required />
+              </div>
+            </div>
+
+            <input name="email" id="signupEmail" type="email" placeholder="Email" required />
+            <input name="password" id="signupPassword" type="password" placeholder="Password" required />
+            <input name="password_confirmation" id="confirmPassword" type="password" placeholder="Confirm password" required />
+            <input id="phoneNumber" type="tel" placeholder="Phone number" />
+
+            <button type="submit" class="btn">Sign up</button>
+
+            <div class="help-text">
+              or<br />
+              <a href="login.html">Log in here</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
+
