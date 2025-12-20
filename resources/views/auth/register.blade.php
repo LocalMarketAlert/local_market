@@ -71,20 +71,21 @@
           <h1>Sign up now</h1>
           <p>Fill in the form below to get instant access</p>
 
-          <div class="signup-as">
-            Sign up as:<br />
-            <label>
-              <input type="radio" name="role" value="user" checked />
-              User
-            </label>
-            <label>
-              <input type="radio" name="role" value="vendor" />
-              Vendor
-            </label>
-          </div>
+         
 
           <form id="signupForm" action="{{route('addUSER')}}" method="POST">
             @csrf
+             <div class="signup-as">
+            Sign up as:<br />
+            <label>
+              <input type="radio" name="type" value="user" checked />
+              User
+            </label>
+            <label>
+              <input type="radio" name="type" value="vendor" />
+              Vendor
+            </label>
+          </div>
             <div class="row">
               <div class="field">
                 <input name="name" id="name" type="text" placeholder="Name" required />
