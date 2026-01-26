@@ -81,7 +81,7 @@
 
             <div class="help-text">
               Don't have an account?
-              <a href="{{ route('register') }}">Sign up here</a>
+              <a href="{{ route('signup') }}">Sign up here</a>
             </div>
           </form>
         </div>

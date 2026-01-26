@@ -37,7 +37,7 @@
             Save time, money, and effort finding the best parking solutions near you.
           </p>
           <div class="hero-buttons">
-            <a href="signup.html" class="btn-primary">Get Started</a>
+            <a href="{{ route('signup') }}" class="btn-primary">Get Started</a>
             <a href="login.html" class="btn-secondary">Sign In</a>
           </div>
         </div>

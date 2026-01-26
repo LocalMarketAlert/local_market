@@ -10,7 +10,7 @@ Route::get('/', function () {
 
 Route::middleware(['guest'])->group(function(){
 
-    Route::get('/register',[AuthController::class,'register'])->name('register');
+    Route::get('/signup',[AuthController::class,'register'])->name('signup');
     Route::post('/save-user',[AuthController::class,'save'])->name('addUSER');
     
     
