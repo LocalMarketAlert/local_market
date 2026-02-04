@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IW Parking - Login</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <title>Market Pro - Login</title>
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body class="login-bg">
 
   <div id="loginPage" class="page-container active">
-    <div class="page-title">Login</div>
+    <div class="page-title">Market Pro</div>
 
     <div class="page">
       <div class="logo">
         <span class="dots">•••</span>
-        <span class="red">IW</span>
-        <span>Parking</span>
+        <span class="red">Market</span>
+        <span>Pro</span>
       </div>
 
       <div class="content">
@@ -63,18 +63,18 @@
           <h1>Login to our app</h1>
           <p>Enter username and password</p>
 
-          <form id="loginForm" action="{{ route('login.user') }}" method="POST">
+          <form id="loginFormAuth" action="{{ route('login.user') }}" method="POST">
             @csrf
-            <label for="email">E-mail</label>
-            <input name='email' id="email" type="email" autocomplete="email" />
+            <label for="email">E-mail or Username</label>
+            <input id="email" name="email" type="text" placeholder="Enter email or username" autocomplete="username" />
             <div id="emailError" class="error-message"></div>
 
             <label for="password">Password</label>
-            <input name='password' id="password" type="password" autocomplete="current-password" />
+            <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" />
             <div id="passwordError" class="error-message"></div>
 
             <div class="help-text" style="text-align:right; margin-top:-6px; margin-bottom:10px;">
-              <a onclick="openForgotModal()" style="font-size:13px;">Forgot password?</a>
+              <a onclick="openForgotModal()" style="font-size:13px; cursor:pointer;">Forgot password?</a>
             </div>
 
             <button type="submit" class="btn">Log in</button>
@@ -107,6 +107,77 @@
     </div>
   </div>
 
-  <script src="main.js"></script>
+
+  <!-- Profile Modal -->
+  <div id="profileOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">My profile</div>
+        <button class="modal-close" onclick="closeProfileModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <div class="avatar" id="profileAvatar">U</div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-weight:600; color:#2c3e50;" id="profileName">User name</div>
+                <div style="font-size:12px; color:#7f8c8d;" id="profileEmail">user@mail.com</div>
+              </div>
+              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()" style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="profileRoleBadge" style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;"></div>
+
+        <!-- View mode info -->
+        <div id="profileInfo" style="margin-top:12px; font-size:13px;"></div>
+
+        <!-- Edit mode form -->
+        <div id="profileEditForm" style="display:none; margin-top:12px;">
+          <div class="form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:12px; color:#7f8c8d;">Phone</label>
+              <input class="input" id="profilePhone" placeholder="e.g. 01000000000" />
+            </div>
+            <div>
+              <label style="font-size:12px; color:#7f8c8d;">Company</label>
+              <input class="input" id="profileCompany" placeholder="e.g. King Foods" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Address</label>
+            <input class="input" id="profileAddress" placeholder="e.g. Cairo, Egypt" />
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Bio</label>
+            <textarea class="input" id="profileBio" rows="3" placeholder="Tell people about you..."></textarea>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Profile image</label>
+            <input class="input" type="file" id="profileAvatarInput" accept="image/*" />
+            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the avatar.</div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div id="profileDetails" style="margin-top:12px; font-size:13px;"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()" style="display:none;">Cancel</button>
+        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()" style="display:none;">Save</button>
+        <button class="modal-btn primary" id="profileOkBtn" onclick="closeProfileModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="{{ asset('js/main.js') }}"></script>
 </body>
 </html>

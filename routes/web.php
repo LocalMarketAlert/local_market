@@ -22,4 +22,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 Route::get('/dashboard',function (){
  return view('dashboard');
-})->middleware('auth');
+})->middleware('auth')->name('dashboard');
+
+Route::get('/products',function (){
+ return view('users.products');
+})->middleware('auth')->name('products');
