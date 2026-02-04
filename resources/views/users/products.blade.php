@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Pro - Products</title>
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+</head>
+<body>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div id="productsPage" class="page-container active">
+    <div class="top-bar"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="dots">•••</span>
+          <span class="red">Market</span>
+          <span>Pro</span>
+        </div>
+
+        <div class="menu-title">Home</div>
+        <div>
+          <div class="menu-item active" id="menuProducts">
+            <div class="icon-box"></div>
+            <span>Products</span>
+          </div>
+          <div class="menu-item" onclick="window.location.href='home.html'">
+            <div class="icon-box"></div>
+            <span>Commoditis</span>
+          </div>
+          <div class="menu-item" onclick="window.location.href='vendors.html'">
+            <div class="icon-box"></div>
+            <span>Vendors</span>
+          </div>
+          <div class="menu-item" id="menuFavorites">
+            <div class="icon-box"></div>
+            <span>Favorites</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="top-row">
+          <div class="search-area">
+            <div class="search-box">
+              <div class="search-icon"></div>
+              <input type="text" class="search-input" id="searchInput" placeholder="Search Best Prices" />
+            </div>
+            
+            <!-- 🔔 Price Alerts Button -->
+            <button class="alarm-btn" id="alarmBtn" onclick="openAlarmModal()">
+              <span class="alarm-icon">🔔</span>
+              <span class="alarm-text">Price Alerts</span>
+              <span class="alarm-badge" id="alarmBadge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <div class="user-card">
+            <div class="user-header">
+              <div class="user-info">
+                <div class="avatar" id="userAvatar">J</div>
+                <div class="user-text">
+                  <div class="name" id="userName">Jane Doe</div>
+                  <div class="email" id="userEmail">jane@marketpro.com</div>
+                </div>
+              </div>
+              <div class="arrow"></div>
+            </div>
+
+            <div class="user-links">
+              <div class="user-link" id="myProfileBtn">
+                <div class="user-link-icon"></div>
+                <span>My Profile</span>
+              </div>
+              <div class="user-link" onclick="toggleDarkMode()">
+                <div class="user-link-icon">🌙</div>
+                <span>Dark Mode</span>
+              </div>
+              <div class="user-link" id="logoutBtn">
+                <div class="user-link-icon"></div>
+                <span>Logout</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- عنوان + فلتر الأقسام -->
+        <div class="products-header">
+          <div class="section-title">Products</div>
+
+          <div style="display:flex; align-items:center; gap:10px; position:relative;">
+            <select id="sortSelect" class="sort-select" aria-label="Sort products">
+              <option value="relevance">Sort: Relevance</option>
+              <option value="price_asc">Lowest price</option>
+              <option value="price_desc">Highest price</option>
+              <option value="newest">Newest</option>
+              <option value="rating">Top rated</option>
+            </select>
+
+            <button class="add-product-btn small-category-btn" id="categoryFilterBtn">
+              All categories ▼
+            </button>
+
+            <!-- القائمة المنسدلة -->
+            <div class="category-dropdown" id="categoryDropdown">
+              <div class="category-option" data-value="">All categories</div>
+              <div class="category-option" data-value="grains">Grains (الحبوب)</div>
+              <div class="category-option" data-value="poultry">Poultry (الدواجن)</div>
+              <div class="category-option" data-value="vegetables">Vegetables (الخضراوات)</div>
+            </div>
+
+            <button class="add-product-btn" id="
+            " onclick="document.getElementById('addProductOverlay').style.display='flex'">
+              <span>+</span> Add Product
+            </button>
+          </div>
+        </div>
+
+        <div class="products-grid" id="productsContainer">
+          <!-- المنتجات هتظهر هنا -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scroll to Top Button -->
+  <div class="scroll-top" onclick="scrollToTop()">
+    ⬆️
+  </div>
+
+  <!-- FAB للـ Vendors -->
+  <div class="fab" onclick="window.location.href='vendors.html'" title="Compare Vendors">
+    👥
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="addProductOverlay" class="modal-overlay">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <div class="modal-title" id="addProductModalTitle">Add New Product</div>
+        <button class="modal-close" onclick="closeAddProductModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="addProductForm">
+          <input type="hidden" id="editProductId" value="" />
+          <label>Product Name</label>
+          <input type="text" id="productName" placeholder="e.g. Rice 1kg" required />
+
+          <label>Location</label>
+          <input type="text" id="productLocation" placeholder="e.g. Cairo, Nasr City" required />
+
+          <label>Price (EGP)</label>
+          <input type="number" id="productPrice" placeholder="e.g. 50" required />
+
+          <label>Category</label>
+          <select id="productCategory" required>
+            <option value="">Choose category</option>
+            <option value="grains">Grains (الحبوب)</option>
+            <option value="poultry">Poultry (الدواجن)</option>
+            <option value="vegetables">Vegetables (الخضراوات)</option>
+          </select>
+
+          <label>
+            Product Image <span id="productImageRequiredStar" style="color:#e74c3c;">*</span>
+            <span id="productImageHelp" style="font-size:12px; color:#7f8c8d; margin-left:6px; display:none;">
+              (optional when editing)
+            </span>
+          </label>
+          <input type="file" id="productImage" accept="image/*" required />
+
+          <div class="modal-actions" style="margin-top:20px;">
+            <button type="button" class="modal-btn secondary" onclick="closeAddProductModal()">Cancel</button>
+            <button type="submit" class="modal-btn primary" id="addProductSubmitBtn">Add Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Profile Modal -->
+  <div id="vendorProfileOverlay" class="modal-overlay">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <div class="modal-title">Complete Your Vendor Profile</div>
+        <button class="modal-close" onclick="closeVendorProfileModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="vendorProfileForm">
+          <label>Market/Business Name</label>
+          <input type="text" id="marketName" placeholder="e.g. Market Pro Services" required />
+
+          <label>Business Address</label>
+          <input type="text" id="businessAddress" placeholder="e.g. 123 Main St, Cairo" required />
+
+          <label>Phone Number</label>
+          <input type="tel" id="businessPhone" placeholder="e.g. +20 123 456 7890" required />
+
+          <label>Description (Optional)</label>
+          <textarea id="businessDescription" placeholder="Tell us about your market..." rows="4"></textarea>
+
+          <div class="modal-actions" style="margin-top:20px;">
+            <button type="button" class="modal-btn secondary" onclick="closeVendorProfileModal()">Skip for now</button>
+            <button type="submit" class="modal-btn primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">My profile</div>
+        <button class="modal-close" onclick="closeProfileModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <div class="avatar" id="profileAvatar">U</div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-weight:600; color:#2c3e50;" id="profileName">User name</div>
+                <div style="font-size:12px; color:#7f8c8d;" id="profileEmail">user@mail.com</div>
+              </div>
+              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()" style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="profileRoleBadge" style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;"></div>
+
+        <!-- View mode info -->
+        <div id="profileInfo" style="margin-top:12px; font-size:13px;"></div>
+
+        <!-- Edit mode form -->
+        <div id="profileEditForm" style="display:none; margin-top:12px;">
+          <div class="form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:12px; color:#7f8c8d;">Phone</label>
+              <input class="input" id="profilePhone" placeholder="e.g. 01000000000" />
+            </div>
+            <div>
+              <label style="font-size:12px; color:#7f8c8d;">Company</label>
+              <input class="input" id="profileCompany" placeholder="e.g. King Foods" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Address</label>
+            <input class="input" id="profileAddress" placeholder="e.g. Cairo, Egypt" />
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Bio</label>
+            <textarea class="input" id="profileBio" rows="3" placeholder="Tell people about you..."></textarea>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; color:#7f8c8d;">Profile image</label>
+            <input class="input" type="file" id="profileAvatarInput" accept="image/*" />
+            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the avatar.</div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div id="profileDetails" style="margin-top:12px; font-size:13px;"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()" style="display:none;">Cancel</button>
+        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()" style="display:none;">Save</button>
+        <button class="modal-btn primary" id="profileOkBtn" onclick="closeProfileModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔔 Price Alert Modal -->
+  <div id="alarmOverlay" class="modal-overlay">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <div class="modal-title">🔔 Price Alerts</div>
+        <button class="modal-close" onclick="closeAlarmModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#7f8c8d; margin-bottom:15px;">
+          Get notified when product prices drop to your target price!
+        </p>
+        
+        <div id="alarmList" class="alarm-list"></div>
+        
+        <div class="add-alarm-form">
+          <h4 style="margin-bottom:10px; color:#2c3e50;">Add New Alert</h4>
+          <select id="alarmProductSelect">
+            <option value="">Select a product...</option>
+          </select>
+          <input type="number" id="alarmTargetPrice" placeholder="Target price (EGP)" min="1" />
+          <button class="modal-btn primary" onclick="addPriceAlert()">
+            Add Alert
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ asset('js/main.js') }}"></script>
+</body>
+</html>
