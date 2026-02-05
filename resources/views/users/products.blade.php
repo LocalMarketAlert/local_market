@@ -24,6 +24,10 @@
 
         <div class="menu-title">Home</div>
         <div>
+          <div class="menu-item" onclick="window.location.href='{{ route('dashboard') }}'">
+            <div class="icon-box"></div>
+            <span>Dashboard</span>
+          </div>
           <div class="menu-item active" id="menuProducts">
             <div class="icon-box"></div>
             <span>Products</span>
@@ -113,8 +117,7 @@
               <div class="category-option" data-value="vegetables">Vegetables (الخضراوات)</div>
             </div>
 
-            <button class="add-product-btn" id="
-            " onclick="document.getElementById('addProductOverlay').style.display='flex'">
+            <button class="add-product-btn" id="addProductBtn" onclick="openAddProductModal()">
               <span>+</span> Add Product
             </button>
           </div>
@@ -309,5 +312,38 @@
   </div>
 
   <script src="{{ asset('js/main.js') }}"></script>
+  <script>
+    function openAddProductModal() {
+      document.getElementById('addProductOverlay').classList.add('show');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('addProductOverlay').classList.remove('show');
+    }
+
+    function closeVendorProfileModal() {
+      document.getElementById('vendorProfileOverlay').classList.remove('show');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileOverlay').classList.remove('show');
+    }
+
+    function openAlarmModal() {
+      document.getElementById('alarmOverlay').classList.add('show');
+    }
+
+    function closeAlarmModal() {
+      document.getElementById('alarmOverlay').classList.remove('show');
+    }
+
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal-overlay')) {
+        event.target.classList.remove('show');
+      }
+    }
+  </script>
 </body>
 </html>
