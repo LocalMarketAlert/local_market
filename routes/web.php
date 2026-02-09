@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,6 +26,6 @@ Route::get('/dashboard',function (){
  return view('dashboard');
 })->middleware('auth')->name('dashboard');
 
-Route::get('/products',function (){
- return view('users.products');
-})->middleware('auth')->name('products');
+Route::get('/products', [ProductController::class, 'index'])->middleware('auth')->name('products');
+Route::post('/products', [ProductController::class, 'store'])->middleware('auth')->name('products.store');
+Route::post('/categories', [CategoryController::class, 'store'])->middleware('auth')->name('categories.store');

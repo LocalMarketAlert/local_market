@@ -13,5 +13,6 @@ class Market extends Model
     public function prices()
     {
         return $this->hasMany(Price::class, 'market_id', 'market_id');
-    }
+
+    }         
 }

@@ -111,12 +111,17 @@
 
             <!-- القائمة المنسدلة -->
             <div class="category-dropdown" id="categoryDropdown">
-              <div class="category-option" data-value="">All categories</div>
-              <div class="category-option" data-value="grains">Grains (الحبوب)</div>
-              <div class="category-option" data-value="poultry">Poultry (الدواجن)</div>
-              <div class="category-option" data-value="vegetables">Vegetables (الخضراوات)</div>
+              <div class="category-option" onclick="window.location.href='{{ route('products') }}'">All categories</div>
+              @foreach($categories as $category)
+                <div class="category-option" onclick="window.location.href='{{ route('products', ['category' => $category->category_id]) }}'">
+                  {{ $category->category_name }}
+                </div>
+              @endforeach
             </div>
 
+            <button class="add-product-btn" id="addCategoryBtn" onclick="openAddCategoryModal()" style="margin-right: 5px; background-color: #2ecc71;">
+              <span>+</span> Add Category
+            </button>
             <button class="add-product-btn" id="addProductBtn" onclick="openAddProductModal()">
               <span>+</span> Add Product
             </button>
@@ -124,7 +129,37 @@
         </div>
 
         <div class="products-grid" id="productsContainer">
-          <!-- المنتجات هتظهر هنا -->
+          @forelse($products as $product)
+            <div class="product-card">
+              <div class="product-img-box">
+                <div class="product-img" style="background:#ecf0f1; display:flex; align-items:center; justify-content:center; color:#95a5a6; font-size:40px;">📦</div>
+                <!-- Favorites logic is simplified for now as it relies on JS/LocalStorage in the original implementation.
+                     For full functionality, this would need a backend favorites table. -->
+                <button class="fav-btn">🤍</button>
+              </div>
+              <div class="product-info">
+                 <!-- Logic to get the latest price if available -->
+                 @php
+                    $latestPrice = $product->prices->sortByDesc('date')->first();
+                    $priceAmount = $latestPrice ? $latestPrice->price : 'N/A';
+                    $marketName = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'Unknown Market';
+                 @endphp
+                <div class="product-price">{{ $priceAmount }} EGP</div>
+                <div class="product-name">{{ $product->commodity_name }}</div>
+                <div class="product-meta">
+                  <span>📍 {{ $marketName }}</span>
+                  <span>DATA: {{ $product->category->category_name ?? '' }}</span>
+                </div>
+                <!-- Cart logic placeholder -->
+                <button class="add-cart-btn">Add to Cart</button>
+              </div>
+            </div>
+          @empty
+             <div style="grid-column:1/-1; text-align:center; padding:40px; color:#7f8c8d;">
+               <div style="font-size:40px; margin-bottom:10px;">🔍</div>
+               <p>No products found matching your criteria.</p>
+             </div>
+          @endforelse
         </div>
       </main>
     </div>
@@ -140,6 +175,28 @@
     👥
   </div>
 
+  <!-- Add Category Modal -->
+  <div id="addCategoryOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Add New Category</div>
+        <button class="modal-close" onclick="closeAddCategoryModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form action="{{ route('categories.store') }}" method="POST">
+          @csrf
+          <label>Category Name (English/Arabic)</label>
+          <input type="text" name="category_name" placeholder="e.g. Fruits (الفواكه)" required />
+          
+          <div class="modal-actions" style="margin-top:20px;">
+            <button type="button" class="modal-btn secondary" onclick="closeAddCategoryModal()">Cancel</button>
+            <button type="submit" class="modal-btn primary">Save Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Add Product Modal -->
   <div id="addProductOverlay" class="modal-overlay">
     <div class="modal modal-large">
@@ -148,32 +205,32 @@
         <button class="modal-close" onclick="closeAddProductModal()">×</button>
       </div>
       <div class="modal-body">
-        <form id="addProductForm">
+        <form action="{{ route('products.store') }}" method="POST" id="addProductForm">
+           @csrf
           <input type="hidden" id="editProductId" value="" />
           <label>Product Name</label>
-          <input type="text" id="productName" placeholder="e.g. Rice 1kg" required />
+          <input type="text" name="productName" id="productName" placeholder="e.g. Rice 1kg" required />
 
           <label>Location</label>
-          <input type="text" id="productLocation" placeholder="e.g. Cairo, Nasr City" required />
+          <input type="text" name="location" id="productLocation" placeholder="e.g. Cairo, Nasr City" required />
 
           <label>Price (EGP)</label>
-          <input type="number" id="productPrice" placeholder="e.g. 50" required />
+          <input type="number" name="productPrice" id="productPrice" placeholder="e.g. 50" required />
 
           <label>Category</label>
-          <select id="productCategory" required>
+          <select name="category" id="productCategory" required>
             <option value="">Choose category</option>
-            <option value="grains">Grains (الحبوب)</option>
-            <option value="poultry">Poultry (الدواجن)</option>
-            <option value="vegetables">Vegetables (الخضراوات)</option>
+            @foreach($categories as $category)
+                <option value="{{ $category->category_id }}">{{ $category->category_name }}</option>
+            @endforeach
           </select>
 
           <label>
             Product Image <span id="productImageRequiredStar" style="color:#e74c3c;">*</span>
-            <span id="productImageHelp" style="font-size:12px; color:#7f8c8d; margin-left:6px; display:none;">
-              (optional when editing)
-            </span>
+             <!-- Image upload not fully implemented in controller yet, keeping placeholder logic for now -->
           </label>
-          <input type="file" id="productImage" accept="image/*" required />
+            <!-- Disabled required for now as controller doesn't handle image file yet -->
+          <input type="file" id="productImage" accept="image/*" />
 
           <div class="modal-actions" style="margin-top:20px;">
             <button type="button" class="modal-btn secondary" onclick="closeAddProductModal()">Cancel</button>
@@ -321,6 +378,14 @@
       document.getElementById('addProductOverlay').classList.remove('show');
     }
 
+    function openAddCategoryModal() {
+      document.getElementById('addCategoryOverlay').classList.add('show');
+    }
+
+    function closeAddCategoryModal() {
+      document.getElementById('addCategoryOverlay').classList.remove('show');
+    }
+
     function closeVendorProfileModal() {
       document.getElementById('vendorProfileOverlay').classList.remove('show');
     }
@@ -337,6 +402,20 @@
       document.getElementById('alarmOverlay').classList.remove('show');
     }
 
+    // Toggle Category Dropdown
+    const categoryBtn = document.getElementById('categoryFilterBtn');
+    const categoryDropdown = document.getElementById('categoryDropdown');
+    
+    if (categoryBtn && categoryDropdown) {
+      categoryBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        categoryDropdown.classList.toggle('show');
+      });
+
+      window.addEventListener('click', () => {
+        categoryDropdown.classList.remove('show');
+      });
+    }
 
     // Close modal when clicking outside
     window.onclick = function(event) {
