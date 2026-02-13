@@ -74,6 +74,15 @@
           <p>Fill in the form below to get instant access</p>
 
           <form id="signupFormAuth" action="{{ route('addUSER') }}" method="POST">
+             @if ($errors->any())
+                <div class="alert alert-danger" style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+             @endif
              @csrf
             
              <div class="signup-as">

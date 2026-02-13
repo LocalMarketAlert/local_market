@@ -426,7 +426,45 @@
   window.openForgotModal = function () { console.log('Forgot modal not implemented in Laravel version'); };
   window.closeForgotModal = function () { };
   window.sendReset = function () { };
-  window.closeProfileModal = function () { };
+
+  // Profile Modal Functions
+  window.openProfileModal = function () {
+    const overlay = document.getElementById('profileOverlay');
+    if (overlay) overlay.style.display = 'flex';
+  };
+
+  window.closeProfileModal = function () {
+    const overlay = document.getElementById('profileOverlay');
+    if (overlay) overlay.style.display = 'none';
+    cancelProfileEdit();
+  };
+
+  window.enterProfileEditMode = function () {
+    document.getElementById('profileInfo').style.display = 'none';
+    document.getElementById('profileEditForm').style.display = 'block';
+
+    document.getElementById('profileEditBtn').style.display = 'none';
+    document.getElementById('profileCancelBtn').style.display = 'inline-block';
+    document.getElementById('profileSaveBtn').style.display = 'inline-block';
+    document.getElementById('profileOkBtn').style.display = 'none';
+  };
+
+  window.cancelProfileEdit = function () {
+    document.getElementById('profileInfo').style.display = 'block';
+    document.getElementById('profileEditForm').style.display = 'none';
+
+    document.getElementById('profileEditBtn').style.display = 'inline-block';
+    document.getElementById('profileCancelBtn').style.display = 'none';
+    document.getElementById('profileSaveBtn').style.display = 'none';
+    document.getElementById('profileOkBtn').style.display = 'inline-block';
+  };
+
+  window.saveProfileEdits = function () {
+    document.getElementById('profileEditForm').submit();
+  };
+
+  window.toggleDarkMode = toggleDarkMode;
+  window.toast = toast;
 
   // ================================
   // Boot

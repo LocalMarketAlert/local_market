@@ -22,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
 
             'auth' => AuthUser::class,
-            'guest' => GuestUser::class
+            'guest' => GuestUser::class,
+            'active' => \App\Http\Middleware\ActiveVendor::class,
     
         ]);
    

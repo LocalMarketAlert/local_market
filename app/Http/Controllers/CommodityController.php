@@ -3,63 +3,63 @@
 namespace App\Http\Controllers;
 
 use App\Models\Commodity;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class CommodityController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
-    }
+        $query = Commodity::with(['category', 'prices.market']);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        if ($request->has('category') && $request->category != 'all') {
+             $categoryName = $request->category;
+             $query->whereHas('category', function($q) use ($categoryName) {
+                 $q->where('category_name', 'like', '%' . $categoryName . '%');
+             });
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        if ($request->has('search') && $request->search != '') {
+            $query->where('commodity_name', 'like', '%' . $request->search . '%');
+        }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Commodity $commodity)
-    {
-        //
-    }
+        $allCommodities = $query->orderBy('created_at', 'desc')->get();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Commodity $commodity)
-    {
-        //
-    }
+        // Process prices for all commodities first
+        $allCommodities->transform(function ($commodity) {
+             $latestPrice = $commodity->prices->sortByDesc('date')->first();
+             $commodity->price_amount = $latestPrice ? $latestPrice->price : 0; // Use 0 for math if N/A
+             return $commodity;
+        });
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Commodity $commodity)
-    {
-        //
-    }
+        // Group by commodity name
+        $groupedCommodities = $allCommodities->groupBy(function($item) {
+            return strtolower(trim($item->commodity_name));
+        })->map(function ($group) {
+            // Calculate stats for the group
+            $prices = $group->pluck('price_amount')->filter(function($val) { return $val > 0; });
+            
+            $minPrice = $prices->min() ?? 0;
+            $maxPrice = $prices->max() ?? 0;
+            $avgPrice = $prices->avg() ?? 0;
+            
+            // Use the first item for representative data (image, category, name)
+            $representative = $group->first();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Commodity $commodity)
-    {
-        //
+            return (object) [
+                'commodity_name' => $representative->commodity_name, // Keep original casing of first item
+                'category_name' => $representative->category->category_name ?? 'Uncategorized',
+                'image' => $group->pluck('image')->first(function($img) { return !empty($img); }), // Find first non-empty image
+                'min_price' => $minPrice,
+                'max_price' => $maxPrice,
+                'avg_price' => round($avgPrice, 2),
+                'offers_count' => $group->count(),
+                'commodity_id' => $representative->commodity_id // Needed for favorite logic if we keep it, though favorite is per-item
+            ];
+        });
+
+        $categories = Category::all();
+
+        return view('users.commodities', compact('groupedCommodities', 'categories'));
     }
 }

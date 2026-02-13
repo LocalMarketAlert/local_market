@@ -60,11 +60,23 @@
         </div>
 
         <div class="form-box">
-          <h1>Login to our app</h1>
+          <h1>Login to our Web</h1>
           <p>Enter username and password</p>
 
           <form id="loginFormAuth" action="{{ route('login.user') }}" method="POST">
             @csrf
+            
+            @if($errors->any())
+                <div style="background-color: #fceceb; color: #e74c3c; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f9d8d6; display: flex; align-items: center; gap: 8px;">
+                    <svg class="icon" viewBox="0 0 24 24" style="width:20px; height:20px; flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>
+                        @foreach ($errors->all() as $error)
+                            {{ $error }}<br>
+                        @endforeach
+                    </span>
+                </div>
+            @endif
+
             <label for="email">E-mail or Username</label>
             <input id="email" name="email" type="text" placeholder="Enter email or username" autocomplete="username" />
             <div id="emailError" class="error-message"></div>

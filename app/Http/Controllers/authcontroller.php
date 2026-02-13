@@ -20,19 +20,27 @@ class AuthController extends Controller
     }
 
     function login_user(Request $request){
-        $validate = $request->validate(
-            [
+        // Allow 'Admin' as a valid email for the special admin user
+        if ($request->email === 'Admin') {
+            $validate = $request->validate([
+                'email' => 'required',
+                'password' => 'required',
+            ]);
+        } else {
+            $validate = $request->validate([
                 'email' => 'required|string|email',
                 'password' => 'required',
-            ]
-        );
+            ]);
+        }
+
         if(Auth::attempt(['email'=> $request->email , 'password' => $request->password])){
+            if (Auth::user()->type === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
             return redirect('/dashboard');
         }else{
             return back()->withErrors('بيانات دخول خاطئة');
         }
-      
-
     }
 
     function save(Request $request)
@@ -42,6 +50,9 @@ class AuthController extends Controller
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:6|confirmed',
+            ],
+            [
+                'email.unique' => 'This account already exists.',
             ]
         );
 

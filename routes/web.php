@@ -22,10 +22,31 @@ Route::middleware(['guest'])->group(function(){
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-Route::get('/dashboard',function (){
- return view('dashboard');
-})->middleware('auth')->name('dashboard');
+Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
 
 Route::get('/products', [ProductController::class, 'index'])->middleware('auth')->name('products');
-Route::post('/products', [ProductController::class, 'store'])->middleware('auth')->name('products.store');
+Route::get('/products/{id}', [ProductController::class, 'show'])->middleware('auth')->name('products.show');
+Route::post('/products/{id}/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])->middleware('auth')->name('reviews.store');
+Route::post('/products', [ProductController::class, 'store'])->middleware(['auth', 'active'])->name('products.store');
+Route::put('/products/{id}', [ProductController::class, 'update'])->middleware(['auth', 'active'])->name('products.update');
+Route::delete('/products/{id}', [ProductController::class, 'destroy'])->middleware(['auth', 'active'])->name('products.destroy');
 Route::post('/categories', [CategoryController::class, 'store'])->middleware('auth')->name('categories.store');
+Route::post('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
+Route::get('/vendors', [App\Http\Controllers\VendorController::class, 'index'])->middleware('auth')->name('vendors');
+Route::get('/commodities', [App\Http\Controllers\CommodityController::class, 'index'])->middleware('auth')->name('commodities');
+Route::get('/favorites', [App\Http\Controllers\FavoriteController::class, 'index'])->middleware('auth')->name('favorites');
+Route::post('/favorites/toggle', [App\Http\Controllers\FavoriteController::class, 'toggle'])->middleware('auth')->name('favorites.toggle');
+
+Route::get('/admin/dashboard', [App\Http\Controllers\AdminController::class, 'index'])->middleware('auth')->name('admin.dashboard');
+Route::post('/admin/vendors/{id}/toggle', [App\Http\Controllers\AdminController::class, 'toggleVendorStatus'])->middleware('auth')->name('admin.vendors.toggle');
+Route::delete('/admin/products/{id}', [App\Http\Controllers\AdminController::class, 'deleteProduct'])->middleware('auth')->name('admin.products.delete');
+
+Route::post('/price-alerts', [App\Http\Controllers\PriceAlertController::class, 'store'])->middleware('auth')->name('price-alerts.store');
+Route::delete('/price-alerts/{id}', [App\Http\Controllers\PriceAlertController::class, 'destroy'])->middleware('auth')->name('price-alerts.destroy');
+Route::get('/price-alerts', [App\Http\Controllers\PriceAlertController::class, 'index'])->middleware('auth')->name('price-alerts.index');
+
+Route::get('/profile/data', [App\Http\Controllers\ProfileController::class, 'show'])->middleware('auth')->name('profile.data');
+Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
+
+Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->middleware('auth')->name('notifications.index');
+Route::delete('/notifications/{id}', [App\Http\Controllers\NotificationController::class, 'destroy'])->middleware('auth')->name('notifications.destroy');
