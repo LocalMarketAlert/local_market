@@ -11,7 +11,7 @@
       const IS_VENDOR = {{ Auth::user()->type === 'vendor' ? 'true' : 'false' }};
       const PRODUCTS_ROUTE = "{{ route('products') }}";
       const FAVORITES_TOGGLE_ROUTE = "{{ route('favorites.toggle') }}";
-      const ASSET_URL = "{{ asset('storage/') }}";
+      const ASSET_URL = "{{ asset('storage') }}";
   </script>
 </head>
 <body>
@@ -192,9 +192,17 @@
             </div>
 
             @if(Auth::user()->type === 'vendor')
-            <button class="add-product-btn" id="addProductBtn" onclick="openAddProductModal()" style="background:#e74c3c; color:white; border:none; padding:10px 20px; border-radius:30px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;">
-              <span>+</span> Add Product
-            </button>
+            <div style="display:flex; gap:10px;">
+                <button class="add-product-btn" id="addCategoryBtn" onclick="openAddCategoryModal()" style="background:#3498db; color:white; border:none; padding:10px 20px; border-radius:30px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                  <span>+</span> Add Category
+                </button>
+                <a href="{{ route('prices.create') }}" class="add-product-btn" id="addPriceBtn" style="background:#f39c12; color:white; border:none; padding:10px 20px; border-radius:30px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px; text-decoration:none;">
+                  <span>+</span> Add Price
+                </a>
+                <button class="add-product-btn" id="addProductBtn" onclick="openAddProductModal()" style="background:#e74c3c; color:white; border:none; padding:10px 20px; border-radius:30px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                  <span>+</span> Add New Product
+                </button>
+            </div>
             @endif
           </div>
         </div>
@@ -227,7 +235,7 @@
     <div class="modal">
       <div class="modal-header">
         <div class="modal-title" id="addProductModalTitle">Add New Product</div>
-        <button class="modal-close" onclick="closeAddProductModal()">Ã—</button>
+        <button class="modal-close" onclick="closeAddProductModal()">x</button>
       </div>
       <div class="modal-body">
         <form id="addProductForm" onsubmit="handleProductSubmit(event)">
@@ -261,12 +269,45 @@
 
           <div class="form-group" style="margin-bottom:20px;">
              <label class="form-label" style="display:block; margin-bottom:5px; color:#2c3e50; font-size:14px; font-weight:600;">Product Image</label>
-             <input type="file" id="productImage" class="input" accept="image/*" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+             <input type="file" id="productImage" class="input" accept="image/*" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;" onchange="previewImage(this)">
+             
+             <!-- Image Preview -->
+             <div id="imagePreviewWrapper" class="image-preview-wrapper" style="margin-top: 10px;">
+                <div class="image-preview-container">
+                    <img id="imagePreview" src="" alt="Image Preview">
+                </div>
+                <div style="text-align: center; margin-top: 5px;">
+                    <button type="button" onclick="clearImagePreview()" style="font-size: 12px; color: #e74c3c; background: none; border: none; cursor: pointer; font-weight: 600;">Remove Image</button>
+                </div>
+             </div>
           </div>
 
           <div class="modal-actions" style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" class="modal-btn" onclick="closeAddProductModal()" style="padding:10px 20px; border:1px solid #ddd; background:white; border-radius:8px; cursor:pointer;">Cancel</button>
             <button type="submit" class="modal-btn primary" style="padding:10px 20px; background:#e74c3c; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div id="addCategoryOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Add New Category</div>
+        <button class="modal-close" onclick="closeAddCategoryModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form action="{{ route('categories.store') }}" method="POST">
+          @csrf
+          <div class="form-group" style="margin-bottom:15px;">
+            <label class="form-label" style="display:block; margin-bottom:5px; color:#2c3e50; font-size:14px; font-weight:600;">Category Name</label>
+            <input type="text" name="category_name" class="input" required placeholder="e.g. Dairy, Snacks..." style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          </div>
+          <div class="modal-actions" style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="modal-btn" onclick="closeAddCategoryModal()" style="padding:10px 20px; border:1px solid #ddd; background:white; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button type="submit" class="modal-btn primary" style="padding:10px 20px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Save Category</button>
           </div>
         </form>
       </div>
@@ -445,15 +486,16 @@
             
             let imageHtml = '';
             if (product.image) {
-                imageHtml = `<img src="/storage/${product.image}" alt="${product.commodity_name}" style="width:100%; height:100%; object-fit:cover;">`;
+                const imgSource = product.image.startsWith('http') ? product.image : `${ASSET_URL}/${product.image}`;
+                imageHtml = `<img src="${imgSource}" alt="${product.commodity_name}" style="width:100%; height:100%; object-fit:cover;">`;
             } else {
-                 imageHtml = `<div class="product-img-placeholder-spa">
+                 imageHtml = `<div class="unified-product-image-placeholder">
                    <svg class="icon" viewBox="0 0 24 24" style="width:48px; height:48px; color:#bdc3c7;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                 </div>`;
             }
 
             card.innerHTML = `
-              <div class="product-img-box-spa">
+              <div class="unified-product-image-container">
                 ${imageHtml}
                 <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${product.commodity_id}, this)" style="position:absolute; top:10px; right:10px; background:white; border:none; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
                     <svg class="icon" viewBox="0 0 24 24" style="width:18px; height:18px; fill:${isFav ? '#e74c3c' : 'none'}; stroke:${isFav ? 'none' : 'currentColor'}; color:#e74c3c;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
@@ -519,7 +561,32 @@
         document.getElementById('addProductForm').reset();
         document.getElementById('editProductId').value = '';
         document.getElementById('addProductModalTitle').innerText = "Add New Product";
+        clearImagePreview();
         document.getElementById('addProductOverlay').classList.add('show');
+    }
+
+    function previewImage(input) {
+        const wrapper = document.getElementById('imagePreviewWrapper');
+        const preview = document.getElementById('imagePreview');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                wrapper.classList.add('show');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function clearImagePreview() {
+        const wrapper = document.getElementById('imagePreviewWrapper');
+        const preview = document.getElementById('imagePreview');
+        const input = document.getElementById('productImage');
+        
+        input.value = "";
+        preview.src = "";
+        wrapper.classList.remove('show');
     }
 
     function prepareEditProduct(product) {
@@ -530,11 +597,31 @@
         document.getElementById('productPrice').value = (product.price_amount === 'N/A') ? '' : product.price_amount;
         document.getElementById('productCategory').value = product.category_id; 
         document.getElementById('addProductModalTitle').innerText = "Edit Product";
+        
+        // Show existing image in preview if available
+        const wrapper = document.getElementById('imagePreviewWrapper');
+        const preview = document.getElementById('imagePreview');
+        if (product.image) {
+            preview.src = product.image.startsWith('http') ? product.image : `${ASSET_URL}/${product.image}`;
+            wrapper.classList.add('show');
+        } else {
+            clearImagePreview();
+        }
+        
         document.getElementById('addProductOverlay').classList.add('show');
     }
 
     function closeAddProductModal() {
         document.getElementById('addProductOverlay').classList.remove('show');
+    }
+
+    function openAddCategoryModal() {
+        if (checkRestriction('add new categories')) return;
+        document.getElementById('addCategoryOverlay').classList.add('show');
+    }
+
+    function closeAddCategoryModal() {
+        document.getElementById('addCategoryOverlay').classList.remove('show');
     }
 
     async function handleProductSubmit(e) {

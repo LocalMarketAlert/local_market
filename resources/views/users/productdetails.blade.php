@@ -90,11 +90,12 @@
 
         <div class="details-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
           <div class="details-card" style="background:white; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
-            <div class="details-image" id="detailsImage" style="width:100%; height:300px; background:#f9f9f9; border-radius:8px; overflow:hidden; margin-bottom:20px;">
+            <div class="unified-product-image-container" style="height: 350px; border-radius: 8px;">
                  @if($product->image)
-                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                    @php $imgSrc = Str::startsWith($product->image, 'http') ? $product->image : asset('storage/' . $product->image); @endphp
+                    <img src="{{ $imgSrc }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
                  @else
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#bdc3c7;">
+                    <div class="unified-product-image-placeholder">
                        <svg class="icon" viewBox="0 0 24 24" style="width:64px; height:64px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                     </div>
                  @endif

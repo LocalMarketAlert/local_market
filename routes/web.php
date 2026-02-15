@@ -30,6 +30,8 @@ Route::post('/products/{id}/reviews', [\App\Http\Controllers\ReviewController::c
 Route::post('/products', [ProductController::class, 'store'])->middleware(['auth', 'active'])->name('products.store');
 Route::put('/products/{id}', [ProductController::class, 'update'])->middleware(['auth', 'active'])->name('products.update');
 Route::delete('/products/{id}', [ProductController::class, 'destroy'])->middleware(['auth', 'active'])->name('products.destroy');
+Route::post('/prices', [App\Http\Controllers\PriceController::class, 'store'])->middleware(['auth', 'active'])->name('prices.store');
+Route::get('/prices/create', [App\Http\Controllers\PriceController::class, 'create'])->middleware(['auth', 'active'])->name('prices.create');
 Route::post('/categories', [CategoryController::class, 'store'])->middleware('auth')->name('categories.store');
 Route::post('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
 Route::get('/vendors', [App\Http\Controllers\VendorController::class, 'index'])->middleware('auth')->name('vendors');

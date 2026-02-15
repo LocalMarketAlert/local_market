@@ -3,24 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Models\Price;
+use App\Models\Commodity;
+use App\Models\Category;
+use App\Models\Market;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PriceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        //
+        if (Auth::user()->type === 'vendor' && !Auth::user()->is_active) {
+            return redirect()->route('products')->with('error', 'Your account is inactive.');
+        }
+
+        $categories = Category::with(['commodities' => function($q) {
+            $q->where('user_id', Auth::id());
+        }])->get();
+
+        $markets = Market::all();
+
+        return view('users.add-price', compact('categories', 'markets'));
     }
 
     /**
@@ -28,38 +34,51 @@ class PriceController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        try {
+            if (Auth::user()->type === 'vendor' && !Auth::user()->is_active) {
+                return redirect()->route('products')->with('error', 'Your account is inactive.');
+            }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Price $price)
-    {
-        //
-    }
+            $request->validate([
+                'commodity_id' => 'required|exists:commodities,commodity_id',
+                'price' => 'required|numeric|min:0',
+                'market_name' => 'nullable|string|max:255',
+            ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Price $price)
-    {
-        //
-    }
+            $commodity = Commodity::findOrFail($request->commodity_id);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Price $price)
-    {
-        //
-    }
+            $market = Market::firstOrCreate(
+                ['market_name' => $request->market_name ?? 'Main Market'],
+                ['market_name' => $request->market_name ?? 'Main Market']
+            );
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Price $price)
-    {
-        //
+            $price = Price::create([
+                'price' => $request->price,
+                'date' => now(),
+                'commodity_id' => $request->commodity_id,
+                'market_id' => $market->market_id,
+                'price_type' => 'retail',
+                'currency' => 'EGP',
+                'usd_price' => 0,
+            ]);
+
+            // Check for price alerts
+            $alerts = \App\Models\PriceAlert::with('user')
+                        ->where('commodity_id', $request->commodity_id)
+                        ->where('target_price', '>=', $request->price)
+                        ->get();
+
+            foreach ($alerts as $alert) {
+                if ($alert->user) {
+                    $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->price));
+                }
+            }
+
+            return redirect()->route('products')->with('success', 'Price updated successfully!');
+
+        } catch (\Exception $e) {
+
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
     }
 }

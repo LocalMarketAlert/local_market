@@ -116,19 +116,20 @@
         
 
         <div class="vendors-filter">
-          <button class="filter-btn active" onclick="window.location.href='{{ route('commodities') }}'">All</button>
-          <button class="filter-btn" onclick="window.location.href='{{ route('commodities', ['category' => 'vegetables']) }}'">Vegetables</button>
-          <button class="filter-btn" onclick="window.location.href='{{ route('commodities', ['category' => 'grains']) }}'">Grains</button>
-          <button class="filter-btn" onclick="window.location.href='{{ route('commodities', ['category' => 'poultry']) }}'">Poultry</button>
+          <button class="filter-btn {{ !request('category') ? 'active' : '' }}" onclick="window.location.href='{{ route('commodities') }}'">All</button>
+          @foreach(\App\Models\Category::all() as $cat)
+             <button class="filter-btn {{ request('category') == $cat->category_id ? 'active' : '' }}" onclick="window.location.href='{{ route('commodities', ['category' => $cat->category_id]) }}'">{{ $cat->category_name }}</button>
+          @endforeach
         </div>
         <div class="products-grid" id="cardsContainer">
           @forelse($groupedCommodities as $item)
             <div class="product-card">
-              <div class="product-img-box">
+              <div class="unified-product-image-container">
                 @if($item->image)
-                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                    @php $imgSrc = Str::startsWith($item->image, 'http') ? $item->image : asset('storage/' . $item->image); @endphp
+                    <img src="{{ $imgSrc }}" alt="{{ $item->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
                 @else
-                    <div class="product-img" style="background:#ecf0f1; display:flex; align-items:center; justify-content:center; color:#95a5a6; font-size:40px;">
+                    <div class="unified-product-image-placeholder">
                        <svg class="icon" viewBox="0 0 24 24" style="width:48px; height:48px; color:#bdc3c7;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                     </div>
                 @endif

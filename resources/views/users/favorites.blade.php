@@ -113,12 +113,12 @@
         <div class="products-grid" id="favoritesContainer">
              @forelse($favorites as $commodity)
                 <div class="product-card" id="fav-card-{{$commodity->commodity_id}}" onclick="window.location.href='{{ route('products.show', $commodity->commodity_id) }}'" style="cursor:pointer;">
-                  <div class="product-img-box">
-                    
+                  <div class="unified-product-image-container">
                     @if($commodity->image)
-                        <img src="{{ asset('storage/' . $commodity->image) }}" alt="{{ $commodity->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                        @php $imgSrc = Str::startsWith($commodity->image, 'http') ? $commodity->image : asset('storage/' . $commodity->image); @endphp
+                        <img src="{{ $imgSrc }}" alt="{{ $commodity->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
                     @else
-                        <div class="product-img" style="background:#ecf0f1; display:flex; align-items:center; justify-content:center; color:#95a5a6; font-size:40px;">
+                        <div class="unified-product-image-placeholder">
                            <svg class="icon" viewBox="0 0 24 24" style="width:48px; height:48px; color:#bdc3c7;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         </div>
                     @endif

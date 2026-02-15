@@ -238,7 +238,11 @@
                    <div class="mini-product-card">
                      <div class="mini-product-img-box" style="height:120px; border-radius:6px; overflow:hidden; margin-bottom:8px; background:#f9f9f9;">
                         @if($product->image)
-                           <img src="{{ asset('storage/' . $product->image) }}" style="width:100%; height:100%; object-fit:cover;">
+                           @if(Str::startsWith($product->image, 'http'))
+                              <img src="{{ $product->image }}" style="width:100%; height:100%; object-fit:cover;">
+                           @else
+                              <img src="{{ asset('storage/' . $product->image) }}" style="width:100%; height:100%; object-fit:cover;">
+                           @endif
                         @else
                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#bdc3c7;">
                               <svg class="icon" viewBox="0 0 24 24" style="width:32px; height:32px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>

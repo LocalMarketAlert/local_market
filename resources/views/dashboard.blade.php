@@ -175,7 +175,11 @@
                 <div class="product-card-spa" onclick="window.location.href='{{ route('products.show', $product->commodity_id) }}'" style="cursor:pointer;">
                   <div class="product-img-box-spa">
                     @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                        @if(Str::startsWith($product->image, 'http'))
+                            <img src="{{ $product->image }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                        @else
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">
+                        @endif
                     @else
                         <div class="product-img-placeholder-spa">
                            <svg class="icon" viewBox="0 0 24 24" style="width:48px; height:48px; color:#bdc3c7;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
