@@ -49,6 +49,7 @@ class AuthController extends Controller
             [
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
+                'phone' => 'required|string|unique:users',
                 'password' => 'required|string|min:6|confirmed',
             ],
             [
@@ -61,7 +62,8 @@ class AuthController extends Controller
             'name'=>$validate['name'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
-            'type'=> $request->input('type')
+            'type'=> $request->input('type'),
+            'phone'=>$request->phone
         ]);
 
 
