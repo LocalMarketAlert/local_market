@@ -474,9 +474,10 @@
         }
 
         products.forEach(product => {
-            const isOwner = USER_ID === product.user_id;
+            const isOwner = product.prices && product.prices.some(p => p.user_id === USER_ID);
             const price = product.price_amount;
             const market = product.market_name;
+            const location = product.location;
             const isFav = product.is_favorited;
             
             const card = document.createElement('div');
@@ -505,7 +506,7 @@
                 <div class="product-name-spa">${product.commodity_name}</div>
                  <div class="product-meta-spa">
                    <svg class="icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                   <span>${market}</span>
+                   <span>${market} (${location})</span>
                  </div>
                  <div class="product-meta-spa">
                   <span class="product-category-spa">(${product.category_name})</span>

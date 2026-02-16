@@ -13,10 +13,8 @@ class CommodityController extends Controller
         $query = Commodity::with(['category', 'prices.market']);
 
         if ($request->has('category') && $request->category != 'all') {
-             $categoryName = $request->category;
-             $query->whereHas('category', function($q) use ($categoryName) {
-                 $q->where('category_name', 'like', '%' . $categoryName . '%');
-             });
+             $categoryId = $request->category;
+             $query->where('category_id', $categoryId);
         }
 
         if ($request->has('search') && $request->search != '') {

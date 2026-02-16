@@ -115,7 +115,7 @@
               </div>
               
               <div class="details-meta" style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px; color:#7f8c8d;">
-                <div><strong>Vendor:</strong> <span style="color:#2c3e50;">{{ $product->user->company ?? $product->user->name }}</span></div>
+                <div><strong>Vendor:</strong> <span style="color:#2c3e50;">{{ $product->vendor_name ?? 'N/A' }}</span></div>
                 <div><strong>Category:</strong> <span style="color:#2c3e50;">{{ $product->category->category_name ?? 'N/A' }}</span></div>
                 <div><strong>Location:</strong> <span style="color:#2c3e50;">{{ $product->location }}</span></div>
                 <div><strong>Market:</strong> <span style="color:#2c3e50;">{{ $product->market_name }}</span></div>
