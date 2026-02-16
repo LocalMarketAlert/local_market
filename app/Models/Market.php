@@ -8,7 +8,7 @@ class Market extends Model
 {
     protected $primaryKey = 'market_id';
 
-    protected $fillable = ['market_name'];
+    protected $fillable = ['market_name', 'location'];
 
     public function prices()
     {

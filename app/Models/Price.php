@@ -12,6 +12,7 @@ class Price extends Model
         'date',
         'market_id',
         'commodity_id',
+        'user_id',
         'price_type',
         'currency',
         'price',
@@ -26,5 +27,10 @@ class Price extends Model
     public function commodity()
     {
         return $this->belongsTo(Commodity::class, 'commodity_id', 'commodity_id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }

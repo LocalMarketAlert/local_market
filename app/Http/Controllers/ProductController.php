@@ -65,7 +65,8 @@ class ProductController extends Controller
             $products->transform(function ($product) use ($favorites) {
                 $latestPrice = $product->prices->sortByDesc('date')->first();
                 $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
-                $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : $product->location;
+                $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
+                $product->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
                 $product->category_name = $product->category->category_name ?? '';
                 $product->is_favorited = in_array($product->commodity_id, $favorites);
                 return $product;
@@ -78,11 +79,13 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = Commodity::with(['category', 'prices.market', 'user', 'reviews.user'])->findOrFail($id);
+        $product = Commodity::with(['category', 'prices.market',  'reviews.user'])->findOrFail($id);
         
         $latestPrice = $product->prices->sortByDesc('date')->first();
         $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
-        $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : $product->location;
+        $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
+        $product->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
+        $product->vendor_name = $latestPrice && $latestPrice->user ? ($latestPrice->user->company ?? $latestPrice->user->name) : 'N/A';
         $product->is_favorited = \App\Models\Favorite::where('user_id', \Illuminate\Support\Facades\Auth::id())
                                     ->where('commodity_id', $id)
                                     ->exists();
@@ -115,18 +118,14 @@ class ProductController extends Controller
                 $imagePath = $request->file('image')->store('products', 'public');
             }
 
-            $commodity = Commodity::create([
-                'commodity_name' => $request->productName,
-                'location' => $request->location,
-                'category_id' => $request->category,
-                'unit' => 'kg',
-                'user_id' => \Illuminate\Support\Facades\Auth::id(),
-                'image' => $imagePath
-            ]);
+            $commodity = Commodity::firstOrCreate(
+                ['commodity_name' => $request->productName, 'category_id' => $request->category],
+                ['unit' => 'kg', 'image' => $imagePath]
+            );
             
             $market = \App\Models\Market::firstOrCreate(
                 ['market_name' => 'Main Market'],
-                ['market_name' => 'Main Market']
+                ['market_name' => 'Main Market', 'location' => $request->location]
             );
 
             $commodity->prices()->create([
@@ -135,6 +134,7 @@ class ProductController extends Controller
                  'price_type' => 'retail',
                  'currency' => 'EGP',
                  'market_id' => $market->market_id,
+                 'user_id' => \Illuminate\Support\Facades\Auth::id(),
                  'usd_price' => 0,
             ]);
 
@@ -168,53 +168,31 @@ class ProductController extends Controller
                 return redirect()->back()->with('error', 'Your account is inactive. You cannot edit products.');
             }
 
-            $commodity = Commodity::findOrFail($id);
-
-            if ($commodity->user_id !== \Illuminate\Support\Facades\Auth::id()) {
-                if ($request->wantsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
-                }
-                return redirect()->back()->with('error', 'Unauthorized action.');
-            }
-
-            $request->validate([
-                'productName' => 'required|string|max:255',
-                'location' => 'required|string|max:255',
-                'productPrice' => 'required|numeric|min:0',
-                'category' => 'required|exists:categories,category_id', 
-                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
-            ]);
-
-            $data = [
-                'commodity_name' => $request->productName,
-                'location' => $request->location,
-                'category_id' => $request->category,
-            ];
-
-            if ($request->hasFile('image')) {
-                // Delete old image if exists
-                if ($commodity->image) {
-                     \Illuminate\Support\Facades\Storage::disk('public')->delete($commodity->image);
-                }
-                $data['image'] = $request->file('image')->store('products', 'public');
-            }
-
             $commodity->update($data);
 
-            // Update latest price or create new price record if price history is important
-            // For simplicity, updating the latest price here
-            $latestPrice = $commodity->prices()->latest('date')->first();
+            // Update latest price for THIS user at the market
+            $latestPrice = $commodity->prices()
+                                    ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+                                    ->latest('date')->first();
+            
             if ($latestPrice) {
                 $latestPrice->update(['price' => $request->productPrice]);
+                if ($latestPrice->market) {
+                    $latestPrice->market->update(['location' => $request->location]);
+                }
             } else {
                  // Create if missing
-                $market = \App\Models\Market::firstOrCreate(['market_name' => 'Main Market']);
+                $market = \App\Models\Market::firstOrCreate(
+                    ['market_name' => 'Main Market'],
+                    ['location' => $request->location]
+                );
                 $commodity->prices()->create([
                      'price' => $request->productPrice,
                      'date' => now(),
                      'price_type' => 'retail',
                      'currency' => 'EGP',
                      'market_id' => $market->market_id,
+                     'user_id' => \Illuminate\Support\Facades\Auth::id(),
                      'usd_price' => 0,
                 ]);
             }
@@ -232,9 +210,10 @@ class ProductController extends Controller
             if ($request->wantsJson()) {
                 $commodity->load(['category', 'prices.market']);
                 // Re-fetch logic for prices/market
-                $latestPrice = $commodity->prices->sortByDesc('date')->first();
+                $latestPrice = $commodity->prices->where('user_id', \Illuminate\Support\Facades\Auth::id())->sortByDesc('date')->first();
                 $commodity->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
-                $commodity->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : $commodity->location;
+                $commodity->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
+                $commodity->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
                 $commodity->category_name = $commodity->category->category_name ?? '';
 
                 return response()->json(['success' => true, 'product' => $commodity, 'message' => 'Product updated successfully!']);
@@ -261,14 +240,16 @@ class ProductController extends Controller
 
             $commodity = Commodity::findOrFail($id);
 
-            if ($commodity->user_id !== \Illuminate\Support\Facades\Auth::id()) {
-                if ($request->wantsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
-                }
-                return redirect()->back()->with('error', 'Unauthorized action.');
+            // Instead of deleting the commodity, delete the PRICE record for this user
+            $price = $commodity->prices()->where('user_id', \Illuminate\Support\Facades\Auth::id())->first();
+            if ($price) {
+                $price->delete();
             }
 
-            $commodity->delete();
+            // If no prices left for this commodity, optionally delete the commodity or keep it for history
+            if ($commodity->prices()->count() === 0) {
+                 $commodity->delete();
+            }
 
             if ($request->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'Product deleted successfully!']);

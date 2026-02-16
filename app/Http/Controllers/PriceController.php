@@ -20,9 +20,7 @@ class PriceController extends Controller
             return redirect()->route('products')->with('error', 'Your account is inactive.');
         }
 
-        $categories = Category::with(['commodities' => function($q) {
-            $q->where('user_id', Auth::id());
-        }])->get();
+        $categories = Category::with('commodities')->get();
 
         $markets = Market::all();
 
@@ -57,6 +55,7 @@ class PriceController extends Controller
                 'date' => now(),
                 'commodity_id' => $request->commodity_id,
                 'market_id' => $market->market_id,
+                'user_id' => Auth::id(),
                 'price_type' => 'retail',
                 'currency' => 'EGP',
                 'usd_price' => 0,

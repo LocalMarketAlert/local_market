@@ -12,8 +12,6 @@ class Commodity extends Model
         'commodity_name',
         'unit',
         'category_id',
-        'user_id',
-        'location',
         'image'
     ];
 
@@ -33,10 +31,7 @@ class Commodity extends Model
         return $this->hasOne(PriceAlert::class, 'commodity_id', 'commodity_id');
     }
 
-    public function user()
-    {
-        return $this->belongsTo(User::class, 'user_id', 'id');
-    }
+
 
     public function reviews()
     {
