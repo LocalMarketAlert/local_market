@@ -50,6 +50,17 @@ class PriceController extends Controller
                 ['market_name' => $request->market_name ?? 'Main Market']
             );
 
+            // Prevention: Check if the submitted price is identical to the vendor's last entry
+            $lastPrice = Price::where('commodity_id', $request->commodity_id)
+                ->where('user_id', Auth::id())
+                ->where('market_id', $market->market_id)
+                ->orderBy('date', 'desc')
+                ->first();
+
+            if ($lastPrice && (float)$lastPrice->price === (float)$request->price) {
+                return redirect()->route('products')->with('info', 'This price is already recorded for this product and market.');
+            }
+
             $price = Price::create([
                 'price' => $request->price,
                 'date' => now(),

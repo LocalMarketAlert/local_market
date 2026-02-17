@@ -59,6 +59,19 @@ class User extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
+    public function products()
+    {
+        // Now that commodities are shared, a user's "products" are those they have set prices for
+        return $this->hasManyThrough(
+            Commodity::class,
+            Price::class,
+            'user_id',      // Foreign key on Price table
+            'commodity_id', // Foreign key on Commodity table
+            'id',           // Local key on User table
+            'commodity_id'  // Local key on Price table
+        )->distinct();
+    }
+
     public function prices()
     {
         return $this->hasMany(Price::class, 'user_id', 'id');

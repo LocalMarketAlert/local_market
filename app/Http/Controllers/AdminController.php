@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Commodity;
 use App\Models\Category;
+use App\Models\Price;
 
 class AdminController extends Controller
 {
@@ -16,13 +17,21 @@ class AdminController extends Controller
         $userCount = User::count(); 
         $productCount = Commodity::count();
         $categoryCount = Category::count();
-        $recentProducts = Commodity::with('user')->latest()->take(8)->get();
+        $recentProducts = Commodity::with(['user', 'category'])->latest()->take(8)->get();
+        $recentProducts->each(function ($commodity) {
+            $latestPrice = Price::where('commodity_id', $commodity->commodity_id)->latest('date')->first();
+            $commodity->price_amount = $latestPrice ? $latestPrice->price : 0;
+        });
 
         // Manage Vendors: active/inactive status needed
         $vendors = User::where('type', 'vendor')->withCount('products')->get();
 
         // Manage Products: all products with vendor info
-        $allProducts = Commodity::with('user', 'category')->latest()->get();
+        $allProducts = Commodity::with(['user', 'category'])->latest()->get();
+        $allProducts->each(function ($commodity) {
+            $latestPrice = Price::where('commodity_id', $commodity->commodity_id)->latest('date')->first();
+            $commodity->price_amount = $latestPrice ? $latestPrice->price : 0;
+        });
 
         // Manage Categories: with product counts
         $categories = Category::withCount('commodities')->get();

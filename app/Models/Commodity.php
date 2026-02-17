@@ -20,6 +20,21 @@ class Commodity extends Model
         return $this->belongsTo(Category::class, 'category_id', 'category_id');
     }
 
+    /**
+     * Get the vendor (user) associated with the latest price record.
+     */
+    public function user()
+    {
+        return $this->hasOneThrough(
+            User::class,
+            Price::class,
+            'commodity_id', // Foreign key on Price table
+            'id',           // Foreign key on User table
+            'commodity_id', // Local key on Commodity table
+            'user_id'       // Local key on Price table
+        )->latest('date');
+    }
+
     public function prices()
     {
         return $this->hasMany(Price::class, 'commodity_id', 'commodity_id');
