@@ -25,6 +25,24 @@ class Commodity extends Model
         return $this->hasMany(Price::class, 'commodity_id', 'commodity_id');
     }
 
+    /**
+     * Get the current price for the product.
+     * This retrieves the most recent record for a specific vendor_id and market_id.
+     */
+    public function currentPrice()
+    {
+        return $this->hasOne(Price::class, 'commodity_id', 'commodity_id')
+            ->latestOfMany('date', 'max');
+    }
+
+    /**
+     * Get all prices for historical tracking.
+     */
+    public function allPrices()
+    {
+        return $this->hasMany(Price::class, 'commodity_id', 'commodity_id')->orderBy('date', 'desc');
+    }
+
     public function priceAlert()
     {
         // One-to-One relationship for the current user's alert on this commodity

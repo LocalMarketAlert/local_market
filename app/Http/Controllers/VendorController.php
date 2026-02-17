@@ -9,7 +9,7 @@ class VendorController extends Controller
 {
     public function index()
     {
-        $vendors = User::where('type', 'vendor')->with(['products.prices', 'products.category'])->get();
+        $vendors = User::where('type', 'vendor')->get();
         return view('users.vendors', compact('vendors'));
     }
 }

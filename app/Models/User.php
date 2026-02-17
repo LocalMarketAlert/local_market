@@ -59,8 +59,8 @@ class User extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
-    public function products()
+    public function prices()
     {
-        return $this->hasMany(Commodity::class, 'user_id', 'id');
+        return $this->hasMany(Price::class, 'user_id', 'id');
     }
 }

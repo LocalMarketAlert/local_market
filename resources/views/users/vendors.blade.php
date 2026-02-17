@@ -226,7 +226,7 @@
                    </div>
                 </div>
                 <div class="product-count">
-                  <span class="count">{{ $vendor->products->count() }}</span>
+                  <span class="count">{{ $vendor->prices->unique('commodity_id')->count() }}</span>
                   <span class="label">PRODUCTS</span>
                 </div>
               </div>
@@ -234,7 +234,8 @@
               <div style="border-top:1px solid #f1f2f6; margin-bottom:20px;"></div>
 
               <div class="vendor-products-row">
-                 @forelse($vendor->products as $product)
+                 @forelse($vendor->prices->sortByDesc('date')->unique('commodity_id') as $price)
+                   @php $product = $price->commodity; @endphp
                    <div class="mini-product-card">
                      <div class="mini-product-img-box" style="height:120px; border-radius:6px; overflow:hidden; margin-bottom:8px; background:#f9f9f9;">
                         @if($product->image)
@@ -254,11 +255,11 @@
                         {{ $product->category->category_name ?? 'Category' }}
                      </div>
                      <div class="mini-product-price">
-                        {{ $product->prices->sortByDesc('date')->first()->price ?? 'N/A' }} EGP
+                        {{ $price->price }} EGP
                      </div>
                      <div class="mini-product-location">
                         <svg class="icon" viewBox="0 0 24 24" style="width:12px; height:12px; color:#e74c3c;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        <span>{{ $product->location ?? 'Unknown' }}</span>
+                        <span>{{ $price->market->location ?? 'Unknown' }}</span>
                      </div>
                    </div>
                  @empty
