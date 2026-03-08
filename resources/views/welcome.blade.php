@@ -13,9 +13,7 @@
     <header class="landing-header">
       <div class="container">
         <div class="logo logo-img">
-          <!-- Ensure logo exists or user needs to provide one. Using placeholder or asset if exists -->
-           <!-- Ideally we check if images/logo.jpg exists, but user provided this path. wrapping in asset. -->
-          <img src="{{ asset('images/logo.jpg') }}" alt="Market Pro Logo" class="site-logo" />
+          <img src="{{ asset('images/logo.png') }}" class="navbar-logo" alt="Market Pro">
           <span class="logo-text-main">Market Pro</span>
         </div>
         <nav class="nav">
@@ -23,6 +21,7 @@
           <a href="#features">Features</a>
           <a href="#subscribe" class="nav-subscribe">Subscribe</a>
           <a href="#contact">Contact</a>
+          <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer; padding:0 10px;" title="Toggle Dark Mode">🌓</button>
           <a href="{{ route('login') }}" class="login-btn">
             <span>👤</span> Login
           </a>
@@ -36,7 +35,7 @@
         <div class="hero-content">
           <h1 class="hero-title">Track prices. Compare vendors. Buy smarter.</h1>
           <p class="hero-subtitle">
-            Market Pro helps you monitor local market prices for commodities like vegetables, grains, and poultry.
+            Market Pro helps you monitor local market prices for product offers like vegetables, grains, and poultry.
             Compare vendor offers, save favorites, and set price alerts — all in one place.
           </p>
           <div class="hero-buttons">
@@ -46,9 +45,9 @@
                  If user is not logged in, this might redirect to login, which is fine. 
                  Using route('dashboard') as it's the standard authenticated home. -->
             @auth
-              <a href="{{ route('dashboard') }}" class="btn-tertiary">Explore Commodities →</a>
+              <a href="{{ route('dashboard') }}" class="btn-tertiary">Explore Product Offers →</a>
             @else
-              <a href="{{ route('login') }}" class="btn-tertiary">Explore Commodities →</a>
+              <a href="{{ route('login') }}" class="btn-tertiary">Explore Product Offers →</a>
             @endauth
           </div>
 
@@ -70,7 +69,7 @@
 <div class="hero-trust">
             <div class="trust-item"><span class="dot"></span> Transparent vendor pricing</div>
             <div class="trust-item"><span class="dot"></span> Favorites & price alerts</div>
-            <div class="trust-item"><span class="dot"></span> Category-based commodities</div>
+            <div class="trust-item"><span class="dot"></span> Category-based product offers</div>
           </div>
         </div>
         <div class="hero-image">
@@ -93,7 +92,7 @@
               <!-- Top tabs -->
               <g transform="translate(60 60)">
                 <rect x="0" y="0" width="160" height="44" rx="22" fill="#fff" stroke="rgba(192,57,43,0.18)"/>
-                <text x="80" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#c0392b">Commodities</text>
+                <text x="80" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#c0392b">Product Offers</text>
 
                 <rect x="176" y="0" width="120" height="44" rx="22" fill="#fff" stroke="rgba(0,0,0,0.08)"/>
                 <text x="236" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#2c3e50">Vendors</text>

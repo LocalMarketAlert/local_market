@@ -28,47 +28,7 @@
     <div class="top-bar"></div>
 
     <div class="layout">
-      <aside class="sidebar">
-        <div class="logo">
-          <span class="dots">•••</span>
-          <span class="red">Market</span>
-          <span>Pro</span>
-        </div>
-
-        <div class="menu-title">Home</div>
-        <div>
-          <div class="menu-item active" id="menuProducts" onclick="window.location.href='{{ route('products') }}'">
-            <div class="icon-box">
-               <svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            </div>
-            <span>Products</span>
-          </div>
-          <div class="menu-item" onclick="window.location.href='{{ route('dashboard') }}'">
-             <div class="icon-box">
-               <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            </div>
-            <span>Dashboard</span>
-          </div>
-          <div class="menu-item" onclick="window.location.href='{{ route('commodities') }}'">
-            <div class="icon-box">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-            </div>
-            <span>Commodities</span>
-          </div>
-          <div class="menu-item" onclick="window.location.href='{{ route('vendors') }}'">
-            <div class="icon-box">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            </div>
-            <span>Vendors</span>
-          </div>
-          <div class="menu-item" id="menuFavorites" onclick="window.location.href='{{ route('favorites') }}'">
-            <div class="icon-box">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-            </div>
-            <span>Favorites</span>
-          </div>
-        </div>
-      </aside>
+      @include('partials.sidebar')
 
       <main class="main">
         <div class="top-row">
@@ -171,10 +131,10 @@
 
           <div style="display:flex; align-items:center; gap:10px; position:relative;">
             <select id="sortSelect" class="sort-select" aria-label="Sort products" onchange="fetchProducts()">
-              <option value="relevance">Sort: Relevance</option>
-              <option value="price_asc">Lowest price</option>
-              <option value="price_desc">Highest price</option>
-              <option value="newest">Newest</option>
+              <option value="relevance" {{ request('sort') == 'relevance' ? 'selected' : '' }}>Sort: Relevance</option>
+              <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Lowest price</option>
+              <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Highest price</option>
+              <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newest</option>
             </select>
 
             <!-- Custom Category Dropdown -->
@@ -223,7 +183,12 @@
 
   <!-- Vendors FAB -->
   <div class="fab" onclick="window.location.href='{{ route('vendors') }}'" title="Compare Vendors" style="cursor:pointer;">
-    ðŸ‘¥
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+      <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3z"/>
+      <path d="M8 11c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3z"/>
+      <path d="M8 13c-2.67 0-8 1.34-8 4v2h14v-2c0-2.66-5.33-4-8-4z"/>
+      <path d="M16 13c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2c0-2.66-5.33-4-7-4z"/>
+    </svg>
   </div>
 
 
@@ -353,8 +318,8 @@
     console.log('Vendor Status Check:', { IS_VENDOR, IS_ACTIVE, IS_RESTRICTED });
 
     // --- Global State ---
-    let selectedCategory = '';
     const urlParams = new URLSearchParams(window.location.search);
+    let selectedCategory = urlParams.get('category') || '';
     let initialSearch = urlParams.get('search') || '';
     let initialMinPrice = urlParams.get('min_price') || '';
     let initialMaxPrice = urlParams.get('max_price') || '';
@@ -399,6 +364,14 @@
         if (document.getElementById('alarmBadge')) {
             fetchMyAlerts(); 
         }
+
+        // Auto-open Add Product modal if requested
+        if (urlParams.get('openAddProduct') === '1') {
+            openAddProductModal();
+            const url = new URL(window.location.href);
+            url.searchParams.delete('openAddProduct');
+            window.history.replaceState({}, '', url.toString());
+        }
     });
 
     // --- Core Functions ---
@@ -434,30 +407,44 @@
     }
 
     async function fetchProducts() {
-        const container = document.getElementById('productsContainer');
-        const sort = document.getElementById('sortSelect') ? document.getElementById('sortSelect').value : '';
-        const currentSearchInput = document.getElementById('searchInput') ? document.getElementById('searchInput').value : '';
-        const search = currentSearchInput || initialSearch;
-        
-        let url = `${PRODUCTS_ROUTE}?sort=${sort}`;
-        if (selectedCategory) url += `&category=${selectedCategory}`;
-        if (search) url += `&search=${search}`;
-        if (initialMinPrice) url += `&min_price=${initialMinPrice}`;
-        if (initialMaxPrice) url += `&max_price=${initialMaxPrice}`;
+      const sort = document.getElementById('sortSelect')?.value || 'relevance';
+      const searchVal = document.getElementById('searchInput')?.value || '';
 
-        try {
-            const response = await fetch(url, {
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            });
-            const data = await response.json();
-            renderProducts(data.products);
-        } catch (error) {
-            console.error('Error fetching products:', error);
-            container.innerHTML = '<p style="text-align:center; grid-column:1/-1;">Error loading products.</p>';
+      const url = new URL(window.location.href);
+      if (sort === 'relevance') url.searchParams.delete('sort');
+      else url.searchParams.set('sort', sort);
+
+      if (searchVal) url.searchParams.set('search', searchVal);
+      else url.searchParams.delete('search');
+
+      if (selectedCategory !== undefined && selectedCategory !== null) {
+          if (selectedCategory === '') url.searchParams.delete('category');
+          else url.searchParams.set('category', selectedCategory);
+      }
+
+      window.history.replaceState({}, '', url.toString());
+
+      const response = await fetch(url.toString(), {
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
         }
+      });
+
+      if (!response.ok) {
+        console.error('Failed to fetch products');
+        return;
+      }
+
+      const data = await response.json();
+
+      if (typeof renderProducts === 'function') {
+        renderProducts(data.products);
+      } else if (typeof updateProductsUI === 'function') {
+        updateProductsUI(data.products);
+      } else {
+        console.error('No render function found');
+      }
     }
 
     function renderProducts(products) {

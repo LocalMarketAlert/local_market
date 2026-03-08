@@ -10,7 +10,11 @@
 <body class="signup-bg">
 
   <div id="signupPage" class="page-container active">
-    <div class="page-title">Market Pro</div>
+    <!-- Header with title and dark mode toggle -->
+    <div style="position:absolute; top:20px; left:25px; right:25px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
+      <div style="font-size:16px; color:#888; font-weight:500; letter-spacing:0.5px;">Market Pro</div>
+      <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;" title="Toggle Dark Mode">🌓</button>
+    </div>
 
     <div class="page">
       <div class="logo">
@@ -22,7 +26,7 @@
       <div class="content">
         <!-- Illustration Box -->
         <div class="illustration-box">
-          <img src="{{ asset('assets/signup-illustration.png') }}" alt="Market Pro" class="signup-illustration-img">
+          <img src="{{ asset('images/signup-illustration.png') }}" alt="Market Pro" class="signup-illustration-img">
           <div class="scene">
             <div class="person-figure sitting">
               <div class="fig-head">
