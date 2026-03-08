@@ -35,7 +35,10 @@ Route::get('/prices/create', [App\Http\Controllers\PriceController::class, 'crea
 Route::post('/categories', [CategoryController::class, 'store'])->middleware('auth')->name('categories.store');
 Route::post('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
 Route::get('/vendors', [App\Http\Controllers\VendorController::class, 'index'])->middleware('auth')->name('vendors');
-Route::get('/commodities', [App\Http\Controllers\CommodityController::class, 'index'])->middleware('auth')->name('commodities');
+Route::get('/product-offers', [App\Http\Controllers\CommodityController::class, 'index'])->middleware('auth')->name('product-offers.index');
+Route::get('/commodities', function () {
+    return redirect()->route('product-offers.index', [], 301);
+});
 Route::get('/favorites', [App\Http\Controllers\FavoriteController::class, 'index'])->middleware('auth')->name('favorites');
 Route::post('/favorites/toggle', [App\Http\Controllers\FavoriteController::class, 'toggle'])->middleware('auth')->name('favorites.toggle');
 
