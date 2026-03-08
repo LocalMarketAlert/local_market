@@ -9,13 +9,24 @@ use Illuminate\Support\Facades\Auth;
 
 class FavoriteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        if (auth()->user()->type === 'vendor') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $userId = Auth::id();
-        $favorites = Favorite::where('user_id', $userId)
-                             ->with(['commodity.category', 'commodity.prices.market'])
-                             ->get()
-                             ->pluck('commodity'); // Get the commodities, not the pivot rows
+        $query = Favorite::where('user_id', $userId)
+                         ->with(['commodity.category', 'commodity.prices.market']);
+                         
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->whereHas('commodity', function($q) use ($search) {
+                $q->where('commodity_name', 'like', '%' . $search . '%');
+            });
+        }
+        
+        $favorites = $query->get()->pluck('commodity');
 
         // Transform if needed (similar to ProductController logic to get prices)
         // Since we are returning commodities, we can reuse logic or rely on view logic.
@@ -26,6 +37,10 @@ class FavoriteController extends Controller
 
     public function toggle(Request $request)
     {
+        if (auth()->user()->type === 'vendor') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $request->validate([
             'commodity_id' => 'required|exists:commodities,commodity_id'
         ]);

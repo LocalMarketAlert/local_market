@@ -15,12 +15,20 @@ class DashboardController extends Controller
     {
         $userId = Auth::id();
 
+        $isVendor = Auth::user()->type === 'vendor';
+
         // Statistics
-        $totalProducts = Commodity::count();
+        $totalProducts = Commodity::when($isVendor, function($q) use ($userId) {
+            return $q->where('vendor_id', $userId);
+        })->count();
+        
         $totalFavorites = Favorite::where('user_id', $userId)->count();
         
         // Top Category
         $topCategoryRow = Commodity::select('category_id')
+            ->when($isVendor, function($q) use ($userId) {
+                return $q->where('vendor_id', $userId);
+            })
             ->selectRaw('count(*) as count')
             ->groupBy('category_id')
             ->orderByDesc('count')
@@ -31,24 +39,18 @@ class DashboardController extends Controller
             $topCategory = $topCategoryRow->category->category_name;
         }
 
-        // Avg Price (simplistic average of all recorded prices for now, or latest prices)
-        // detailed: get latest price for each commodity, then avg. 
-        // For efficiency/demo: just avg of 'prices' table or 'price' column if cached.
-        // Let's try to be slightly accurate: Average of the *latest* price of each commodity.
-        $commodities = Commodity::with('prices')->get();
-        $totalPrice = 0;
-        $countWithPrice = 0;
-        foreach ($commodities as $c) {
-            $latest = $c->prices->sortByDesc('date')->first();
-            if ($latest) {
-                $totalPrice += $latest->price;
-                $countWithPrice++;
-            }
+        $priceUpdates7Days = 0;
+        if ($isVendor) {
+            $priceUpdates7Days = Price::where('user_id', $userId)
+                ->where('date', '>=', now()->subDays(7)->toDateString())
+                ->count();
         }
-        $avgPrice = $countWithPrice > 0 ? round($totalPrice / $countWithPrice, 2) : 0;
 
         // Recent Products
         $recentProducts = Commodity::with(['category', 'prices.market'])
+            ->when($isVendor, function($q) use ($userId) {
+                return $q->where('vendor_id', $userId);
+            })
             ->latest() // Order by created_at desc
             ->take(6)
             ->get();
@@ -65,6 +67,6 @@ class DashboardController extends Controller
             return $product;
         });
 
-        return view('dashboard', compact('totalProducts', 'totalFavorites', 'topCategory', 'avgPrice', 'recentProducts'));
+        return view('dashboard', compact('totalProducts', 'totalFavorites', 'topCategory', 'priceUpdates7Days', 'recentProducts'));
     }
 }

@@ -10,68 +10,165 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'sort' => 'nullable|in:relevance,price_asc,price_desc,newest'
+        ]);
+
         $categories = Category::all();
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $userId = $user ? $user->id : null;
+        $isVendor = $user && $user->type === 'vendor';
 
-        $query = Commodity::with(['category', 'prices.market']);
+        $groupByColumns = ['commodities.commodity_id', 'commodities.commodity_name', 'commodities.image', 'commodities.unit', 'commodities.category_id', 'commodities.created_at', 'commodities.updated_at', 'commodities.vendor_id'];
 
-        if ($request->has('category') && $request->category != '') {
-            $query->where('category_id', $request->category);
-        }
+        if ($isVendor) {
+            $query = Commodity::with(['category', 'prices' => function($q) use ($userId) {
+                $q->where('user_id', $userId)->orderBy('date', 'desc');
+            }, 'prices.market'])->where('vendor_id', $userId);
 
-        if ($request->has('search') && $request->search != '') {
-            $query->where('commodity_name', 'like', '%' . $request->search . '%');
-        }
+            $pricesSubquery = \Illuminate\Support\Facades\DB::table('prices')
+                ->selectRaw('prices.commodity_id, MIN(prices.price) as min_price, MAX(prices.price) as max_price')
+                ->where('user_id', $userId)
+                ->groupBy('prices.commodity_id');
 
-        // Filter by Price Range (using latest price)
-        if ($request->has('min_price') || $request->has('max_price')) {
-             $query->whereHas('prices', function($q) use ($request) {
-                 if ($request->has('min_price')) {
-                     $q->where('price', '>=', $request->min_price);
-                 }
-                 if ($request->has('max_price')) {
-                     $q->where('price', '<=', $request->max_price);
-                 }
-             });
-        }
-        
-        if ($request->has('sort')) {
-            switch ($request->sort) {
-                case 'newest':
-                    $query->orderBy('created_at', 'desc');
-                    break;
-                case 'price_asc':
-                    $query->select('commodities.*')
-                          ->join('prices', 'commodities.commodity_id', '=', 'prices.commodity_id')
-                          ->orderBy('prices.price', 'asc');
-                    break;
-                case 'price_desc':
-                    $query->select('commodities.*')
-                          ->join('prices', 'commodities.commodity_id', '=', 'prices.commodity_id')
-                          ->orderBy('prices.price', 'desc');
-                    break;
-                default:
-                     $query->orderBy('created_at', 'desc');
+            $query->leftJoinSub($pricesSubquery, 'p', function ($join) {
+                $join->on('commodities.commodity_id', '=', 'p.commodity_id');
+            });
+            $query->select('commodities.*', 'p.min_price', 'p.max_price');
+
+            if ($request->has('category') && $request->category != '') {
+                $query->where('category_id', $request->category);
             }
-        } else {
-             $query->orderBy('created_at', 'desc');
-        }
 
-        $products = $query->get();
+            if ($request->has('search') && $request->search != '') {
+                $query->where('commodity_name', 'like', '%' . $request->search . '%');
+            }
+
+            if ($request->has('min_price') || $request->has('max_price')) {
+                 $query->whereHas('prices', function($q) use ($request, $userId) {
+                     $q->where('user_id', $userId);
+                     if ($request->has('min_price')) $q->where('price', '>=', $request->min_price);
+                     if ($request->has('max_price')) $q->where('price', '<=', $request->max_price);
+                 });
+            }
+            
+            if ($request->has('sort')) {
+                if ($request->sort == 'newest') {
+                    $query->orderBy('commodities.created_at', 'desc');
+                } else if ($request->sort == 'price_asc') {
+                    $query->orderBy(
+                        \App\Models\Price::select('price')
+                            ->whereColumn('commodity_id', 'commodities.commodity_id')
+                            ->where('user_id', $userId)
+                            ->orderBy('date', 'desc')
+                            ->limit(1),
+                        'asc'
+                    );
+                } else if ($request->sort == 'price_desc') {
+                    $query->orderBy(
+                        \App\Models\Price::select('price')
+                            ->whereColumn('commodity_id', 'commodities.commodity_id')
+                            ->where('user_id', $userId)
+                            ->orderBy('date', 'desc')
+                            ->limit(1),
+                        'desc'
+                    );
+                }
+            }
+            
+            $products = $query->paginate(20)->withQueryString();
+        } else {
+            // Admin logic: Show all products. 
+            $query = Commodity::with(['category', 'prices' => function($q) {
+                $q->orderBy('date', 'desc');
+            }, 'prices.market', 'prices.user', 'vendor']);
+
+            $pricesSubquery = \Illuminate\Support\Facades\DB::table('prices')
+                ->selectRaw('prices.commodity_id, MIN(prices.price) as min_price, MAX(prices.price) as max_price')
+                ->groupBy('prices.commodity_id');
+
+            $query->leftJoinSub($pricesSubquery, 'p', function ($join) {
+                $join->on('commodities.commodity_id', '=', 'p.commodity_id');
+            });
+            $query->select('commodities.*', 'p.min_price', 'p.max_price');
+
+            if ($request->has('category') && $request->category != '') {
+                $query->where('category_id', $request->category);
+            }
+
+            if ($request->has('search') && $request->search != '') {
+                $query->where('commodity_name', 'like', '%' . $request->search . '%');
+            }
+
+            if ($request->has('min_price')) {
+                 $query->whereHas('prices', function($q) use ($request) {
+                     $q->where('price', '>=', $request->min_price);
+                 });
+            }
+            if ($request->has('max_price')) {
+                 $query->whereHas('prices', function($q) use ($request) {
+                     $q->where('price', '<=', $request->max_price);
+                 });
+            }
+            
+            if ($request->has('sort')) {
+                if ($request->sort == 'newest') {
+                    $query->orderBy('commodities.created_at', 'desc');
+                } else if ($request->sort == 'price_asc') {
+                    // For global products, sort using the latest known price from the prices relationship.
+                    // This aligns with how the frontend displays the latest price.
+                    $query->orderBy(
+                        \App\Models\Price::select('price')
+                            ->whereColumn('commodity_id', 'commodities.commodity_id')
+                            ->orderBy('date', 'desc')
+                            ->limit(1),
+                        'asc'
+                    );
+                } else if ($request->sort == 'price_desc') {
+                    $query->orderBy(
+                        \App\Models\Price::select('price')
+                            ->whereColumn('commodity_id', 'commodities.commodity_id')
+                            ->orderBy('date', 'desc')
+                            ->limit(1),
+                        'desc'
+                    );
+                }
+            }
+            
+            $products = $query->paginate(20)->withQueryString();
+        }
 
         if ($request->wantsJson()) {
-            $userId = \Illuminate\Support\Facades\Auth::id();
-            $favorites = \App\Models\Favorite::where('user_id', $userId)->pluck('commodity_id')->toArray();
+            $favorites = $userId ? \App\Models\Favorite::where('user_id', $userId)->pluck('commodity_id')->toArray() : [];
 
-            $products->transform(function ($product) use ($favorites) {
-                $latestPrice = $product->prices->sortByDesc('date')->first();
-                $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
-                $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
-                $product->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
-                $product->category_name = $product->category->category_name ?? '';
-                $product->is_favorited = in_array($product->commodity_id, $favorites);
-                return $product;
+            $transformed = $products->map(function ($product) use ($favorites, $isVendor) {
+                $thePrice = $product->prices->first();
+
+                $item = clone $product;
+                $item->price_amount = $thePrice ? $thePrice->price : 'N/A';
+                
+                $marketName = 'N/A';
+                $location = 'N/A';
+                
+                if ($thePrice && $thePrice->market) {
+                    $marketName = $thePrice->market->market_name;
+                    $location = $thePrice->market->location;
+                }
+                
+                if (!$isVendor && $thePrice && $thePrice->user) {
+                    $vendorName = $thePrice->user->company ?? $thePrice->user->name;
+                    $location = $vendorName . ' - ' . $location;
+                }
+
+                $item->market_name = $marketName;
+                $item->location = $location;
+                $item->category_name = $product->category->category_name ?? '';
+                $item->is_favorited = in_array($product->commodity_id, $favorites);
+                
+                return $item;
             });
-            return response()->json(['products' => $products]);
+
+            return response()->json(['products' => $transformed]);
         }
 
         return view('users.products', compact('products', 'categories'));
@@ -79,16 +176,29 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = Commodity::with(['category', 'prices.market',  'reviews.user'])->findOrFail($id);
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $userId = $user ? $user->id : null;
+        $isVendor = $user && $user->type === 'vendor';
+
+        $product = Commodity::with(['category', 'prices' => function($q) use ($userId, $isVendor) {
+            if ($isVendor) {
+                $q->where('user_id', $userId);
+            }
+            $q->orderBy('date', 'desc');
+        }, 'prices.market', 'prices.user', 'reviews.user'])->findOrFail($id);
+
+        if ($isVendor && $product->vendor_id != $userId) {
+            abort(403, 'Unauthorized action.');
+        }
         
-        $latestPrice = $product->prices->sortByDesc('date')->first();
+        $latestPrice = $product->prices->first();
         $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
         $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
         $product->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
         $product->vendor_name = $latestPrice && $latestPrice->user ? ($latestPrice->user->company ?? $latestPrice->user->name) : 'N/A';
-        $product->is_favorited = \App\Models\Favorite::where('user_id', \Illuminate\Support\Facades\Auth::id())
+        $product->is_favorited = $userId ? \App\Models\Favorite::where('user_id', $userId)
                                     ->where('commodity_id', $id)
-                                    ->exists();
+                                    ->exists() : false;
                                     
         $categories = Category::all();
 
@@ -118,25 +228,41 @@ class ProductController extends Controller
                 $imagePath = $request->file('image')->store('products', 'public');
             }
 
-            $commodity = Commodity::firstOrCreate(
-                ['commodity_name' => $request->productName, 'category_id' => $request->category],
-                ['unit' => 'kg', 'image' => $imagePath]
-            );
+            $commodity = Commodity::create([
+                'commodity_name' => $request->productName, 
+                'category_id' => $request->category,
+                'vendor_id' => \Illuminate\Support\Facades\Auth::id(),
+                'unit' => 'kg', 
+                'image' => $imagePath
+            ]);
             
             $market = \App\Models\Market::firstOrCreate(
                 ['market_name' => 'Main Market'],
                 ['market_name' => 'Main Market', 'location' => $request->location]
             );
 
-            $commodity->prices()->create([
-                 'price' => $request->productPrice,
-                 'date' => now(),
-                 'price_type' => 'retail',
-                 'currency' => 'EGP',
-                 'market_id' => $market->market_id,
-                 'user_id' => \Illuminate\Support\Facades\Auth::id(),
-                 'usd_price' => 0,
-            ]);
+            $today = now()->format('Y-m-d');
+            $existingPrice = $commodity->prices()
+                ->where('market_id', $market->market_id)
+                ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+                ->whereDate('date', $today)
+                ->first();
+
+            if ($existingPrice) {
+                $existingPrice->update([
+                    'price' => $request->productPrice,
+                ]);
+            } else {
+                $commodity->prices()->create([
+                     'price' => $request->productPrice,
+                     'date' => now(),
+                     'price_type' => 'retail',
+                     'currency' => 'EGP',
+                     'market_id' => $market->market_id,
+                     'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                     'usd_price' => 0,
+                ]);
+            }
 
             if ($request->wantsJson()) {
                 // Return the complete product object for frontend rendering
@@ -168,7 +294,19 @@ class ProductController extends Controller
                 return redirect()->back()->with('error', 'Your account is inactive. You cannot edit products.');
             }
 
-            $commodity->update($data);
+            $commodity = Commodity::findOrFail($id);
+
+            if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor' && $commodity->vendor_id != \Illuminate\Support\Facades\Auth::id()) {
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+                }
+                abort(403, 'Unauthorized action.');
+            }
+
+            $commodity->update([
+                'commodity_name' => $request->productName,
+                'category_id' => $request->category,
+            ]);
 
             // Update latest price for THIS user at the market
             $latestPrice = $commodity->prices()
@@ -240,16 +378,14 @@ class ProductController extends Controller
 
             $commodity = Commodity::findOrFail($id);
 
-            // Instead of deleting the commodity, delete the PRICE record for this user
-            $price = $commodity->prices()->where('user_id', \Illuminate\Support\Facades\Auth::id())->first();
-            if ($price) {
-                $price->delete();
+            if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor' && $commodity->vendor_id != \Illuminate\Support\Facades\Auth::id()) {
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+                }
+                abort(403, 'Unauthorized action.');
             }
 
-            // If no prices left for this commodity, optionally delete the commodity or keep it for history
-            if ($commodity->prices()->count() === 0) {
-                 $commodity->delete();
-            }
+            $commodity->delete();
 
             if ($request->wantsJson()) {
                 return response()->json(['success' => true, 'message' => 'Product deleted successfully!']);

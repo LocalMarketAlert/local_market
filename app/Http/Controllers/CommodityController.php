@@ -10,6 +10,10 @@ class CommodityController extends Controller
 {
     public function index(Request $request)
     {
+        if (auth()->user()->type === 'vendor') {
+            abort(403, 'Unauthorized action.');
+        }
+
         $query = Commodity::with(['category', 'prices.market']);
 
         if ($request->has('category') && $request->category != 'all') {
