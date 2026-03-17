@@ -20,8 +20,17 @@
       @include('partials.sidebar')
 
       <main class="main">
-        <div class="top-row">
-          <div class="search-area">
+        <div class="top-row" style="margin-bottom: 20px;">
+          <div class="search-area" style="flex:1;">
+            <div class="dashboard-welcome" style="margin-bottom:0;">
+              <h2 id="welcomeMessage" style="margin-bottom:15px; font-size:24px; color:#2c3e50; font-weight:bold;">Product Offers</h2>
+              <div class="vendors-filter" style="margin:0; padding:0; display:flex; gap:10px; overflow-x:auto;">
+                <button class="filter-btn {{ !request('category') ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index') }}'" style="font-size: 16px; padding: 12px 28px;">All</button>
+                @foreach(\App\Models\Category::all() as $cat)
+                   <button class="filter-btn {{ request('category') == $cat->category_id ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index', ['category' => $cat->category_id]) }}'" style="font-size: 16px; padding: 12px 28px;">{{ $cat->category_name }}</button>
+                @endforeach
+              </div>
+            </div>
           </div>
           <div class="user-card">
               <!-- ... (user card content) ... -->
@@ -64,17 +73,7 @@
           </div>
         </div>
 
-        <div class="section-title" id="sectionTitle">Product Offers</div>
-
-        
-
-        <div class="vendors-filter">
-          <button class="filter-btn {{ !request('category') ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index') }}'">All</button>
-          @foreach(\App\Models\Category::all() as $cat)
-             <button class="filter-btn {{ request('category') == $cat->category_id ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index', ['category' => $cat->category_id]) }}'">{{ $cat->category_name }}</button>
-          @endforeach
-        </div>
-        <div class="products-grid" id="cardsContainer">
+        <div class="products-grid" id="cardsContainer" style="margin-top:0;">
           @forelse($groupedCommodities as $item)
             <div class="product-card">
               <div class="unified-product-image-container">
