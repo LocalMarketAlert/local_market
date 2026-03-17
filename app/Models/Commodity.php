@@ -12,14 +12,8 @@ class Commodity extends Model
         'commodity_name',
         'unit',
         'category_id',
-        'image',
-        'vendor_id'
+        'image'
     ];
-
-    public function vendor()
-    {
-        return $this->belongsTo(User::class, 'vendor_id');
-    }
 
     public function category()
     {

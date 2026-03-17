@@ -19,7 +19,7 @@ class DashboardController extends Controller
 
         // Statistics
         $totalProducts = Commodity::when($isVendor, function($q) use ($userId) {
-            return $q->where('vendor_id', $userId);
+            return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
         })->count();
         
         $totalFavorites = Favorite::where('user_id', $userId)->count();
@@ -27,7 +27,7 @@ class DashboardController extends Controller
         // Top Category
         $topCategoryRow = Commodity::select('category_id')
             ->when($isVendor, function($q) use ($userId) {
-                return $q->where('vendor_id', $userId);
+                return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
             })
             ->selectRaw('count(*) as count')
             ->groupBy('category_id')
@@ -49,7 +49,7 @@ class DashboardController extends Controller
         // Recent Products
         $recentProducts = Commodity::with(['category', 'prices.market'])
             ->when($isVendor, function($q) use ($userId) {
-                return $q->where('vendor_id', $userId);
+                return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
             })
             ->latest() // Order by created_at desc
             ->take(6)
