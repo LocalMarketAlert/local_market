@@ -1536,14 +1536,35 @@ textarea:focus {
 }
 
 .modal-close {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: none;
-  background: #ecf0f1;
-  color: #7f8c8d;
+  background: #f1f5f9;
+  color: #64748b;
   cursor: pointer;
-  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  background: #e2e8f0;
+  color: #e74c3c;
+  transform: rotate(90deg);
+}
+
+body.dark-mode .modal-close {
+  background: #334155;
+  color: #94a3b8;
+}
+
+body.dark-mode .modal-close:hover {
+  background: #475569;
+  color: #e74c3c;
 }
 
 .modal-body {
