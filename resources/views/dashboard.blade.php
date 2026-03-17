@@ -112,7 +112,7 @@
         <div class="dashboard-actions">
           <h3 class="section-title">Quick Actions</h3>
           <div class="action-buttons">
-            <button class="action-btn" onclick="window.location.href='{{ route('products') }}?openAddProduct=1'">
+            <button class="action-btn" onclick="window.location.href='{{ route('products') }}?add_product=1'">
               <span class="action-icon">➕</span>
               <span>Add New Product</span>
             </button>
