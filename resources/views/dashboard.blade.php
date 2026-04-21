@@ -136,8 +136,17 @@
           </div>
           <div class="recent-products-grid" id="recentProductsGrid">
             @forelse($recentProducts as $product)
-                <div class="product-card-spa" onclick="window.location.href='{{ route('products.show', $product->commodity_id) }}'" style="cursor:pointer;">
+                <div class="product-card-spa" onclick="window.location.href='{{ route('products.show', $product->commodity_id) }}'" style="cursor:pointer; position:relative;">
                   <div class="product-img-box-spa">
+                    @if(isset($product->price_status) && $product->price_status === 'pending')
+                        <div style="position:absolute; top:15px; left:15px; background:linear-gradient(135deg, #f39c12, #e67e22); color:white; padding:8px 18px; border-radius:30px; font-size:14px; font-weight:800; box-shadow:0 8px 25px rgba(243, 156, 18, 0.5); z-index:10; display:flex; align-items:center; gap:10px; border:1px solid rgba(255,255,255,0.3); backdrop-filter:blur(5px);">
+                            <div style="position:relative; display:flex; align-items:center; justify-content:center; width:12px; height:12px;">
+                                <div style="position:absolute; width:100%; height:100%; background:white; border-radius:50%; animation:pulse-dot 1.5s infinite cubic-bezier(0.45, 0, 0.55, 1);"></div>
+                                <div style="position:relative; width:8px; height:8px; background:white; border-radius:50%; box-shadow:0 0 5px rgba(255,255,255,0.8);"></div>
+                            </div>
+                            <span style="letter-spacing:1px; text-transform:uppercase; text-shadow:0 2px 4px rgba(0,0,0,0.3);">Under Review</span>
+                        </div>
+                    @endif
                     @if($product->image)
                         @if(Str::startsWith($product->image, 'http'))
                             <img src="{{ $product->image }}" alt="{{ $product->commodity_name }}" style="width:100%; height:100%; object-fit:cover;">

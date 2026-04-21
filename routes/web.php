@@ -47,6 +47,9 @@ Route::post('/favorites/toggle', [App\Http\Controllers\FavoriteController::class
 Route::get('/admin/dashboard', [App\Http\Controllers\AdminController::class, 'index'])->middleware('auth')->name('admin.dashboard');
 Route::post('/admin/vendors/{id}/toggle', [App\Http\Controllers\AdminController::class, 'toggleVendorStatus'])->middleware('auth')->name('admin.vendors.toggle');
 Route::delete('/admin/products/{id}', [App\Http\Controllers\AdminController::class, 'deleteProduct'])->middleware('auth')->name('admin.products.delete');
+Route::post('/admin/products/{id}/price-range', [App\Http\Controllers\AdminController::class, 'updatePriceRange'])->middleware('auth')->name('admin.products.price-range');
+Route::post('/admin/prices/{id}/approve', [App\Http\Controllers\AdminController::class, 'approvePrice'])->middleware('auth')->name('admin.prices.approve');
+Route::post('/admin/prices/{id}/reject', [App\Http\Controllers\AdminController::class, 'rejectPrice'])->middleware('auth')->name('admin.prices.reject');
 
 Route::post('/price-alerts', [App\Http\Controllers\PriceAlertController::class, 'store'])->middleware('auth')->name('price-alerts.store');
 Route::delete('/price-alerts/{id}', [App\Http\Controllers\PriceAlertController::class, 'destroy'])->middleware('auth')->name('price-alerts.destroy');

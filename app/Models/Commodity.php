@@ -12,6 +12,8 @@ class Commodity extends Model
         'commodity_name',
         'unit',
         'category_id',
+        'min_price',
+        'max_price',
         'image'
     ];
 
@@ -37,7 +39,16 @@ class Commodity extends Model
 
     public function prices()
     {
-        return $this->hasMany(Price::class, 'commodity_id', 'commodity_id');
+        $relation = $this->hasMany(Price::class, 'commodity_id', 'commodity_id');
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user && $user->type === 'admin') {
+            return $relation;
+        } elseif ($user && $user->type === 'vendor') {
+            return $relation->where(function($q) use ($user) {
+                $q->where('status', 'approved')->orWhere('user_id', $user->id);
+            });
+        }
+        return $relation->where('status', 'approved');
     }
 
     /**
@@ -46,8 +57,16 @@ class Commodity extends Model
      */
     public function currentPrice()
     {
-        return $this->hasOne(Price::class, 'commodity_id', 'commodity_id')
-            ->latestOfMany('date', 'max');
+        $relation = $this->hasOne(Price::class, 'commodity_id', 'commodity_id')->latestOfMany('date', 'max');
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user && $user->type === 'admin') {
+            return $relation;
+        } elseif ($user && $user->type === 'vendor') {
+            return $relation->where(function($q) use ($user) {
+                $q->where('status', 'approved')->orWhere('user_id', $user->id);
+            });
+        }
+        return $relation->where('status', 'approved');
     }
 
     /**
@@ -55,7 +74,16 @@ class Commodity extends Model
      */
     public function allPrices()
     {
-        return $this->hasMany(Price::class, 'commodity_id', 'commodity_id')->orderBy('date', 'desc');
+        $relation = $this->hasMany(Price::class, 'commodity_id', 'commodity_id')->orderBy('date', 'desc');
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user && $user->type === 'admin') {
+            return $relation;
+        } elseif ($user && $user->type === 'vendor') {
+            return $relation->where(function($q) use ($user) {
+                $q->where('status', 'approved')->orWhere('user_id', $user->id);
+            });
+        }
+        return $relation->where('status', 'approved');
     }
 
     public function priceAlert()

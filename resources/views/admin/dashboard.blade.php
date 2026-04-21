@@ -53,6 +53,12 @@
             </div>
             <span>Categories</span>
           </div>
+          <div class="menu-item" id="menu-reviews" onclick="showAdminSection('reviews')">
+            <div class="icon-box">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <span>Pending Reviews</span>
+          </div>
           <div class="menu-item" onclick="document.getElementById('logoutForm').submit()">
             <div class="icon-box">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -182,16 +188,16 @@
                      <div style="width:50px; height:50px; border-radius:50%; background:#3498db; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">{{ substr($vendor->name, 0, 1) }}</div>
                    @endif
                    <div>
-                     <div style="font-weight:700; color:#2c3e50;">{{ $vendor->name }}</div>
-                     <div style="font-size:12px; color:#95a5a6;">{{ $vendor->email }}</div>
-                     <div class="status-badge {{ $vendor->is_active ? 'active' : 'inactive' }}" style="font-size:10px; padding:2px 8px; border-radius:10px; background:{{ $vendor->is_active ? '#eafaf1' : '#fdedec' }}; color:{{ $vendor->is_active ? '#2ecc71' : '#e74c3c' }}; width:fit-content; margin-top:4px; font-weight:600;">
+                     <div style="font-weight:700; font-size:16px;">{{ $vendor->name }}</div>
+                     <div class="product-meta" style="font-size:14px; color:#95a5a6;">{{ $vendor->email }}</div>
+                     <div class="status-badge {{ $vendor->is_active ? 'active' : 'inactive' }}" style="font-size:12px; padding:4px 10px; border-radius:10px; background:{{ $vendor->is_active ? '#eafaf1' : '#fdedec' }}; color:{{ $vendor->is_active ? '#2ecc71' : '#e74c3c' }}; width:fit-content; margin-top:6px; font-weight:600;">
                        {{ $vendor->is_active ? 'Active' : 'Inactive' }}
                      </div>
                    </div>
                  </div>
                  <div style="text-align:right;">
-                   <div style="font-size:14px; color:#e74c3c; font-weight:700; margin-bottom:5px;">{{ $vendor->products_count }} <span style="font-size:10px; color:#95a5a6; font-weight:400;">Products</span></div>
-                   <button onclick="toggleVendor({{ $vendor->id }})" style="padding:6px 12px; background:#f1f2f6; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; color:#7f8c8d;">
+                   <div style="font-size:16px; color:#e74c3c; font-weight:700; margin-bottom:8px;">{{ $vendor->products_count }} <span style="font-size:12px; color:#95a5a6; font-weight:400;">Products</span></div>
+                   <button onclick="toggleVendor({{ $vendor->id }})" style="padding:8px 16px; background:#f1f2f6; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600; color:#7f8c8d;">
                      {{ $vendor->is_active ? 'Deactivate' : 'Activate' }}
                    </button>
                  </div>
@@ -210,25 +216,45 @@
           </div>
           <div id="adminProductsList" class="admin-products-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:20px;">
             @forelse($allProducts as $product)
-               <div class="admin-product-card" id="product-{{ $product->commodity_id }}" style="background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.05); position:relative;">
-                 <div style="height:140px; background:#f9f9f9;">
+               <div class="admin-product-card" id="product-{{ $product->commodity_id }}" style="background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.05); position:relative;">
+                 <div style="height:180px; background:#f9f9f9;">
                     @if($product->image)
                       <img src="{{ asset('storage/' . $product->image) }}" style="width:100%; height:100%; object-fit:cover;">
                     @else
-                      <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:30px;">📦</div>
+                      <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:40px;">📦</div>
                     @endif
                  </div>
-                 <div style="padding:15px;">
-                    <div style="font-weight:700; color:#2c3e50; margin-bottom:5px;">{{ $product->commodity_name }}</div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px; color:#7f8c8d; margin-bottom:10px;">
+                 <div style="padding:20px;">
+                    <div style="font-weight:800; font-size:18px; margin-bottom:4px;">{{ $product->commodity_name }}</div>
+                    <div class="product-meta" style="display:flex; justify-content:space-between; align-items:center; font-size:14px; color:#7f8c8d; margin-bottom:15px;">
                        <span>{{ $product->category->category_name ?? 'Uncategorized' }}</span>
-                       <span style="font-weight:600; color:#e74c3c;">{{ $product->price_amount }} EGP</span>
+                       <span style="font-weight:700; color:#e74c3c; font-size:16px;">{{ $product->price_amount }} EGP</span>
                     </div>
-                    <div style="font-size:11px; color:#95a5a6; display:flex; align-items:center; gap:5px; margin-bottom:15px;">
-                       <span style="width:20px; height:20px; background:#eee; border-radius:50%; display:flex; align-items:center; justify-content:center;">👤</span>
-                       {{ $product->user->name ?? 'Unknown Vendor' }}
+
+                    <!-- Price Range Section -->
+                    <div style="margin-bottom:20px; background:rgba(0,0,0,0.03); padding:12px; border-radius:10px;">
+                        <form action="{{ route('admin.products.price-range', $product->commodity_id) }}" method="POST">
+                            @csrf
+                            <div style="font-size:13px; color:#7f8c8d; margin-bottom:10px; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
+                                <span>Allowed Price Range</span>
+                                @if(is_null($product->min_price) || is_null($product->max_price))
+                                    <span style="font-size:11px; background:#f39c12; color:white; padding:3px 8px; border-radius:6px;">Needs Range</span>
+                                @endif
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <input type="number" step="0.01" min="0" name="min_price" id="min-price-{{ $product->commodity_id }}" value="{{ $product->min_price }}" placeholder="Min EGP" style="flex:1; width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; background:var(--input-bg); color:var(--text-color);">
+                                <span style="color:#95a5a6; font-weight:bold;">-</span>
+                                <input type="number" step="0.01" min="0" name="max_price" id="max-price-{{ $product->commodity_id }}" value="{{ $product->max_price }}" placeholder="Max EGP" style="flex:1; width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; background:var(--input-bg); color:var(--text-color);">
+                            </div>
+                            <button type="submit" style="width:100%; margin-top:10px; padding:10px; background:#3498db; color:white; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 10px rgba(52, 152, 219, 0.2); transition:0.2s;">Save Range</button>
+                        </form>
                     </div>
-                    <button onclick="deleteProduct({{ $product->commodity_id }})" style="width:100%; padding:8px; background:#fdedec; color:#e74c3c; border:none; border-radius:6px; font-weight:600; cursor:pointer;">Delete Product</button>
+
+                    <div class="product-meta" style="font-size:13px; color:#95a5a6; display:flex; align-items:center; gap:8px; margin-bottom:20px;">
+                       <span style="width:28px; height:28px; background:rgba(0,0,0,0.05); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px;">👤</span>
+                       <strong>{{ $product->user->name ?? 'Unknown Vendor' }}</strong>
+                    </div>
+                    <button onclick="deleteProduct({{ $product->commodity_id }})" style="width:100%; padding:12px; background:#fdedec; color:#e74c3c; border:none; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer; transition:0.2s;">Delete Product</button>
                  </div>
                </div>
             @empty
@@ -255,6 +281,35 @@
                   </div>
                </div>
             @endforeach
+          </div>
+        </div>
+
+        <!-- Pending Reviews Section -->
+        <div id="reviewsSection" class="admin-section" style="display:none;">
+          <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 class="section-title">Pending Price Reviews</h3>
+            <button class="view-all-btn" onclick="showAdminSection('overview')" style="background:transparent; border:none; color:#e74c3c; cursor:pointer; font-weight:600;">← Back to Overview</button>
+          </div>
+          <div id="adminReviewsList" class="admin-list" style="display:grid; gap:15px;">
+             @forelse($pendingPrices as $price)
+               <div class="vendor-item" id="pending-price-{{ $price->price_id }}" style="background:white; padding:15px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 5px rgba(0,0,0,0.05);">
+                 <div>
+                    <div style="font-weight:700; font-size:22px; margin-bottom:8px;">{{ $price->commodity->commodity_name }}</div>
+                    <div class="product-meta info-blue" style="font-size:16px; margin-bottom:6px;">Submitted by: <strong style="color:inherit;">{{ $price->user->name ?? 'Unknown' }}</strong></div>
+                    <div class="product-meta info-blue" style="font-size:16px;">Market: <strong style="color:inherit;">{{ $price->market->market_name ?? 'N/A' }}</strong></div>
+                    <div class="product-meta info-blue" style="font-size:15px; margin-top:10px;">Range: {{ $price->commodity->min_price ?? 'N/A' }} - {{ $price->commodity->max_price ?? 'N/A' }} EGP</div>
+                 </div>
+                 <div style="text-align:right;">
+                    <div style="font-size:22px; color:#e74c3c; font-weight:800; margin-bottom:12px;">{{ $price->price }} EGP</div>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="approvePrice({{ $price->price_id }})" style="padding:8px 16px; background:#2ecc71; color:white; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">Approve</button>
+                        <button onclick="rejectPrice({{ $price->price_id }})" style="padding:8px 16px; background:#e74c3c; color:white; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">Reject</button>
+                    </div>
+                 </div>
+               </div>
+             @empty
+               <p style="color:#7f8c8d; text-align:center;">No pending prices to review.</p>
+             @endforelse
           </div>
         </div>
 
@@ -293,6 +348,7 @@
         document.getElementById('vendorsSection').style.display = 'none';
         document.getElementById('productsSection').style.display = 'none';
         document.getElementById('categoriesSection').style.display = 'none';
+        document.getElementById('reviewsSection').style.display = 'none';
 
         // Update active class in sidebar
         document.querySelectorAll('.admin-sidebar .menu-item').forEach(item => item.classList.remove('active'));
@@ -307,6 +363,8 @@
             document.getElementById('productsSection').style.display = 'block';
         } else if (sectionId === 'categories') {
             document.getElementById('categoriesSection').style.display = 'block';
+        } else if (sectionId === 'reviews') {
+            document.getElementById('reviewsSection').style.display = 'block';
         } else {
             document.getElementById('overviewSection').style.display = 'block';
         }
@@ -358,6 +416,41 @@
             console.error(e);
             alert('An error occurred');
         }
+    }
+
+
+    async function approvePrice(priceId) {
+        if(!confirm('Approve this price?')) return;
+        try {
+            const response = await fetch(`/admin/prices/${priceId}/approve`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                }
+            });
+            const data = await response.json();
+            if(data.success) {
+                document.getElementById(`pending-price-${priceId}`).remove();
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    async function rejectPrice(priceId) {
+        if(!confirm('Reject this price?')) return;
+        try {
+            const response = await fetch(`/admin/prices/${priceId}/reject`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                }
+            });
+            const data = await response.json();
+            if(data.success) {
+                document.getElementById(`pending-price-${priceId}`).remove();
+            }
+        } catch(e) { console.error(e); }
     }
   </script>
   @include('partials.profile-modal')

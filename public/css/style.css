@@ -63,6 +63,19 @@ body.dark-mode {
   color: #a0a0a0 !important;
 }
 
+.info-blue {
+  color: #2980b9;
+}
+
+.dark-mode .info-blue {
+  color: #74b9ff !important;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
 body.dark-mode header,
 body.dark-mode .topbar,
 body.dark-mode .navbar,

@@ -16,7 +16,8 @@ class Price extends Model
         'price_type',
         'currency',
         'price',
-        'usd_price'
+        'usd_price',
+        'status'
     ];
 
     public function market()

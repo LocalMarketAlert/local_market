@@ -57,8 +57,15 @@ class PriceController extends Controller
                 ->orderBy('date', 'desc')
                 ->first();
 
-            if ($lastPrice && (float)$lastPrice->price === (float)$request->price) {
+            if ($lastPrice && (float) $lastPrice->price === (float) $request->price) {
                 return redirect()->route('products')->with('info', 'This price is already recorded for this product and market.');
+            }
+
+            $status = 'pending';
+            if ($commodity->min_price !== null && $commodity->max_price !== null) {
+                if ($request->price >= $commodity->min_price && $request->price <= $commodity->max_price) {
+                    $status = 'approved';
+                }
             }
 
             $price = Price::create([
@@ -70,21 +77,27 @@ class PriceController extends Controller
                 'price_type' => 'retail',
                 'currency' => 'EGP',
                 'usd_price' => 0,
+                'status' => $status,
             ]);
 
             // Check for price alerts
-            $alerts = \App\Models\PriceAlert::with('user')
-                        ->where('commodity_id', $request->commodity_id)
-                        ->where('target_price', '>=', $request->price)
-                        ->get();
+            if ($status === 'approved') {
+                $alerts = \App\Models\PriceAlert::with('user')
+                    ->where('commodity_id', $request->commodity_id)
+                    ->where('target_price', '>=', $request->price)
+                    ->get();
 
-            foreach ($alerts as $alert) {
-                if ($alert->user) {
-                    $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->price));
+                foreach ($alerts as $alert) {
+                    if ($alert->user) {
+                        $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->price));
+                    }
                 }
             }
 
-            return redirect()->route('products')->with('success', 'Price updated successfully!');
+            $msg = $status === 'approved'
+                ? 'Price updated successfully!'
+                : 'Price submitted and is pending admin approval.';
+            return redirect()->route('products')->with('success', $msg);
 
         } catch (\Exception $e) {
 

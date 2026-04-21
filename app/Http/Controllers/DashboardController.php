@@ -59,6 +59,7 @@ class DashboardController extends Controller
         $recentProducts->transform(function ($product) use ($userId) {
             $latestPrice = $product->prices->sortByDesc('date')->first();
             $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
+            $product->price_status = $latestPrice ? $latestPrice->status : 'approved';
             $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : $product->location;
             // Check favorite status efficiently? Or just let view handle it if we passed list?
             // For now, let's just do a quick check or eager load if possible.

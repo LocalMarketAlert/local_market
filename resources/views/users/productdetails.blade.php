@@ -86,7 +86,6 @@
                 <div><strong>Location:</strong> <span style="color:#2c3e50;">{{ $product->location }}</span></div>
                 <div><strong>Market:</strong> <span style="color:#2c3e50;">{{ $product->market_name }}</span></div>
               </div>
-              
               <div class="details-price" style="font-size:28px; font-weight:bold; color:#e74c3c; margin-bottom:20px;">{{ $product->price_amount }} EGP</div>
               
               <div class="details-actions" style="display:flex; gap:10px;">

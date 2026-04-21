@@ -309,9 +309,17 @@ class ProductController extends Controller
                 ->whereDate('date', $today)
                 ->first();
 
+            $status = 'pending';
+            if ($commodity->min_price !== null && $commodity->max_price !== null) {
+                if ($request->productPrice >= $commodity->min_price && $request->productPrice <= $commodity->max_price) {
+                    $status = 'approved';
+                }
+            }
+
             if ($existingPrice) {
                 $existingPrice->update([
                     'price' => $request->productPrice,
+                    'status' => $status
                 ]);
             } else {
                 $commodity->prices()->create([
@@ -322,8 +330,13 @@ class ProductController extends Controller
                      'market_id' => $market->market_id,
                      'user_id' => \Illuminate\Support\Facades\Auth::id(),
                      'usd_price' => 0,
+                     'status' => $status
                 ]);
             }
+
+            $msg = $status === 'approved' 
+                ? 'Product added successfully!' 
+                : 'Product added successfully! Price is pending admin approval.';
 
             if ($request->wantsJson()) {
                 // Return the complete product object for frontend rendering
@@ -334,10 +347,10 @@ class ProductController extends Controller
                 $commodity->location = $market->location;
                 $commodity->category_name = $commodity->category->category_name ?? '';
                 
-                return response()->json(['success' => true, 'product' => $commodity, 'message' => 'Product added successfully!']);
+                return response()->json(['success' => true, 'product' => $commodity, 'message' => $msg]);
             }
 
-            return redirect()->back()->with('success', 'Product added successfully!');
+            return redirect()->back()->with('success', $msg);
         } catch (\Exception $e) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
@@ -392,9 +405,19 @@ class ProductController extends Controller
                   ->where('user_id', \Illuminate\Support\Facades\Auth::id())
                   ->first();
 
+            $status = 'pending';
+            if ($commodity->min_price !== null && $commodity->max_price !== null) {
+                if ($request->productPrice >= $commodity->min_price && $request->productPrice <= $commodity->max_price) {
+                    $status = 'approved';
+                }
+            }
+
             if ($price) {
-                $price->update(['price' => $request->productPrice]);
-                $price->update(['market_id' =>$market->market_id]);
+                $price->update([
+                    'price' => $request->productPrice,
+                    'market_id' => $market->market_id,
+                    'status' => $status
+                ]);
 
                 if ($price->market) {
                     $price->market->update(['location' => $request->location]);
@@ -413,18 +436,24 @@ class ProductController extends Controller
                     'market_id' => $market->market_id,
                     'user_id' => \Illuminate\Support\Facades\Auth::id(),
                     'usd_price' => 0,
+                    'status' => $status
                 ]);
             }
 
             // check for price alerts
-            $alerts = \App\Models\PriceAlert::where('commodity_id', $id)
-                        ->where('target_price', '>=', $request->productPrice)
-                        ->get();
+            if ($status === 'approved') {
+                $alerts = \App\Models\PriceAlert::where('commodity_id', $id)
+                            ->where('target_price', '>=', $request->productPrice)
+                            ->get();
 
-            foreach ($alerts as $alert) {
-                $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->productPrice));
-                // Optional: Delete alert after notification? User requested "until I remove it", so keep it.
+                foreach ($alerts as $alert) {
+                    $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->productPrice));
+                }
             }
+
+            $msg = $status === 'approved' 
+                ? 'Product updated successfully!' 
+                : 'Product updated! Price is pending admin approval.';
 
             if ($request->wantsJson()) {
                 $commodity->load(['category', 'prices.market']);
@@ -435,10 +464,10 @@ class ProductController extends Controller
                 $commodity->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
                 $commodity->category_name = $commodity->category->category_name ?? '';
 
-                return response()->json(['success' => true, 'product' => $commodity, 'message' => 'Product updated successfully!']);
+                return response()->json(['success' => true, 'product' => $commodity, 'message' => $msg]);
             }
 
-            return redirect()->back()->with('success', 'Product updated successfully!');
+            return redirect()->back()->with('success', $msg);
         } catch (\Exception $e) {
              if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
