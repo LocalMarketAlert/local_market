@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Commodity;
+use App\Models\Price;
+
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -15,6 +17,7 @@ class ProductController extends Controller
         ]);
 
         $categories = Category::all();
+        $markets = \App\Models\Market::all();
         $user = \Illuminate\Support\Facades\Auth::user();
         $userId = $user ? $user->id : null;
         $isVendor = $user && $user->type === 'vendor';
@@ -22,10 +25,21 @@ class ProductController extends Controller
         $groupByColumns = ['commodities.commodity_id', 'commodities.commodity_name', 'commodities.image', 'commodities.unit', 'commodities.category_id', 'commodities.created_at', 'commodities.updated_at'];
 
         if ($isVendor) {
-            $query = Commodity::with(['category', 'prices' => function($q) use ($userId) {
-                $q->where('user_id', $userId)->orderBy('date', 'desc');
-            }, 'prices.market'])->whereHas('prices', function($q) use ($userId) {
+            $query = Commodity::with([
+                'category',
+                'prices' => function ($q) use ($userId, $request) {
+                    $q->where('user_id', $userId);
+                    if ($request->filled('market')) {
+                        $q->where('market_id', $request->market);
+                    }
+                    $q->orderBy('date', 'desc');
+                },
+                'prices.market'
+            ])->whereHas('prices', function ($q) use ($userId, $request) {
                 $q->where('user_id', $userId);
+                if ($request->filled('market')) {
+                    $q->where('market_id', $request->market);
+                }
             });
 
             $pricesSubquery = \Illuminate\Support\Facades\DB::table('prices')
@@ -47,13 +61,15 @@ class ProductController extends Controller
             }
 
             if ($request->has('min_price') || $request->has('max_price')) {
-                 $query->whereHas('prices', function($q) use ($request, $userId) {
-                     $q->where('user_id', $userId);
-                     if ($request->has('min_price')) $q->where('price', '>=', $request->min_price);
-                     if ($request->has('max_price')) $q->where('price', '<=', $request->max_price);
-                 });
+                $query->whereHas('prices', function ($q) use ($request, $userId) {
+                    $q->where('user_id', $userId);
+                    if ($request->has('min_price'))
+                        $q->where('price', '>=', $request->min_price);
+                    if ($request->has('max_price'))
+                        $q->where('price', '<=', $request->max_price);
+                });
             }
-            
+
             if ($request->has('sort')) {
                 if ($request->sort == 'newest') {
                     $query->orderBy('commodities.created_at', 'desc');
@@ -77,13 +93,27 @@ class ProductController extends Controller
                     );
                 }
             }
-            
+
             $products = $query->paginate(20)->withQueryString();
         } else {
             // Admin logic: Show all products. 
-            $query = Commodity::with(['category', 'prices' => function($q) {
-                $q->orderBy('date', 'desc');
-            }, 'prices.market', 'prices.user']);
+            $query = Commodity::with([
+                'category',
+                'prices' => function ($q) use ($request) {
+                    if ($request->filled('market')) {
+                        $q->where('market_id', $request->market);
+                    }
+                    $q->orderBy('date', 'desc');
+                },
+                'prices.market',
+                'prices.user'
+            ]);
+
+            if ($request->filled('market')) {
+                $query->whereHas('prices', function ($q) use ($request) {
+                    $q->where('market_id', $request->market);
+                });
+            }
 
             $pricesSubquery = \Illuminate\Support\Facades\DB::table('prices')
                 ->selectRaw('prices.commodity_id, MIN(prices.price) as min_price, MAX(prices.price) as max_price')
@@ -103,16 +133,16 @@ class ProductController extends Controller
             }
 
             if ($request->has('min_price')) {
-                 $query->whereHas('prices', function($q) use ($request) {
-                     $q->where('price', '>=', $request->min_price);
-                 });
+                $query->whereHas('prices', function ($q) use ($request) {
+                    $q->where('price', '>=', $request->min_price);
+                });
             }
             if ($request->has('max_price')) {
-                 $query->whereHas('prices', function($q) use ($request) {
-                     $q->where('price', '<=', $request->max_price);
-                 });
+                $query->whereHas('prices', function ($q) use ($request) {
+                    $q->where('price', '<=', $request->max_price);
+                });
             }
-            
+
             if ($request->has('sort')) {
                 if ($request->sort == 'newest') {
                     $query->orderBy('commodities.created_at', 'desc');
@@ -136,7 +166,7 @@ class ProductController extends Controller
                     );
                 }
             }
-            
+
             $products = $query->paginate(20)->withQueryString();
         }
 
@@ -148,15 +178,15 @@ class ProductController extends Controller
 
                 $item = clone $product;
                 $item->price_amount = $thePrice ? $thePrice->price : 'N/A';
-                
+
                 $marketName = 'N/A';
                 $location = 'N/A';
-                
+
                 if ($thePrice && $thePrice->market) {
                     $marketName = $thePrice->market->market_name;
                     $location = $thePrice->market->location;
                 }
-                
+
                 if (!$isVendor && $thePrice && $thePrice->user) {
                     $vendorName = $thePrice->user->company ?? $thePrice->user->name;
                     $location = $vendorName . ' - ' . $location;
@@ -166,7 +196,7 @@ class ProductController extends Controller
                 $item->location = $location;
                 $item->category_name = $product->category->category_name ?? '';
                 $item->is_favorited = in_array($product->commodity_id, $favorites);
-                
+
                 return $item;
             });
 
@@ -176,7 +206,7 @@ class ProductController extends Controller
         // Add extra data for No-JS enhancement
         $allProductNames = Commodity::distinct()->pluck('commodity_name');
         $allMarketNames = \App\Models\Market::distinct()->pluck('market_name');
-        
+
         // Transform products for Blade view consistency
         $transformedProducts = $products->getCollection()->map(function ($product) use ($userId, $request) {
 
@@ -202,38 +232,61 @@ class ProductController extends Controller
 
         $products->setCollection($transformedProducts);
 
-        return view('users.products', compact('products', 'categories', 'allProductNames', 'allMarketNames'));
+        return view('users.products', compact('products', 'categories', 'markets', 'allProductNames', 'allMarketNames'));
     }
 
-    public function show($id)
+    public function show(\Illuminate\Http\Request $request, $id)
     {
         $user = \Illuminate\Support\Facades\Auth::user();
         $userId = $user ? $user->id : null;
         $isVendor = $user && $user->type === 'vendor';
 
-        $product = Commodity::with(['category', 'prices' => function($q) use ($userId, $isVendor) {
-            if ($isVendor) {
-                $q->where('user_id', $userId);
-            }
-            $q->orderBy('date', 'desc');
-        }, 'prices.market', 'prices.user', 'reviews.user'])->findOrFail($id);
+        // Load commodity with prices (filtered by model logic) and other relations
+        $product = Commodity::with(['category', 'prices.market', 'prices.user', 'reviews.user'])->findOrFail($id);
 
-        if ($isVendor && $product->prices->where('user_id', $userId)->isEmpty()) {
-            abort(403, 'Unauthorized action.');
+        if ($isVendor) {
+            // Check if vendor has access to this product (if they have at least one price entry or it's approved)
+            // The model's prices() relationship already handles the 'approved or mine' logic.
+            if ($product->prices->isEmpty()) {
+                abort(403, 'Unauthorized action or product has no approved prices.');
+            }
         }
-        
-        $latestPrice = $product->prices->first();
+
+        $priceId = $request->query('price_id');
+        $priceId = Price::findOrFail($priceId);
+        if ($priceId) {
+            $latestPrice = $product->prices->where('price_id', $priceId)->first() ?? $product->prices->sortByDesc('date')->first();
+        } else {
+            $latestPrice = $product->prices->sortByDesc('date')->first();
+        }
+
+        // Flatten attributes for view compatibility
         $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
+        $product->price_status = $latestPrice ? $latestPrice->status : 'approved';
         $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : 'N/A';
         $product->location = $latestPrice && $latestPrice->market ? $latestPrice->market->location : 'N/A';
         $product->vendor_name = $latestPrice && $latestPrice->user ? ($latestPrice->user->company ?? $latestPrice->user->name) : 'N/A';
         $product->is_favorited = $userId ? \App\Models\Favorite::where('user_id', $userId)
-                                    ->where('commodity_id', $id)
-                                    ->exists() : false;
-                                    
+            ->where('commodity_id', $id)
+            ->exists() : false;
+
         $categories = Category::all();
 
-        return view('users.productdetails', compact('product', 'categories'));
+        // Price details for the new UI
+        $marketComparison = $product->prices
+            ->where('status', 'approved')
+            ->groupBy('market_id')
+            ->map(function ($items) {
+                return $items->sortByDesc('date')->first(); // Latest price for each market
+            })->values();
+
+        $priceHistory = $product->prices
+            ->where('status', 'approved')
+            ->sortByDesc('date')
+            ->take(10)
+            ->values();
+
+        return view('users.productdetails', compact('product', 'categories', 'marketComparison', 'priceHistory', 'priceId'));
     }
 
 
@@ -291,13 +344,13 @@ class ProductController extends Controller
             } else if ($imagePath) {
                 $commodity->update(['image' => $imagePath, 'category_id' => $request->category]);
             }
-            
+
             $marketName = $request->marketName ?? 'Main Market';
             $market = \App\Models\Market::firstOrCreate(
                 ['market_name' => $marketName],
                 ['location' => $request->location]
             );
-            
+
             if ($market->location !== $request->location) {
                 $market->update(['location' => $request->location]);
             }
@@ -323,19 +376,19 @@ class ProductController extends Controller
                 ]);
             } else {
                 $commodity->prices()->create([
-                     'price' => $request->productPrice,
-                     'date' => now(),
-                     'price_type' => 'retail',
-                     'currency' => 'EGP',
-                     'market_id' => $market->market_id,
-                     'user_id' => \Illuminate\Support\Facades\Auth::id(),
-                     'usd_price' => 0,
-                     'status' => $status
+                    'price' => $request->productPrice,
+                    'date' => now(),
+                    'price_type' => 'retail',
+                    'currency' => 'EGP',
+                    'market_id' => $market->market_id,
+                    'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                    'usd_price' => 0,
+                    'status' => $status
                 ]);
             }
 
-            $msg = $status === 'approved' 
-                ? 'Product added successfully!' 
+            $msg = $status === 'approved'
+                ? 'Product added successfully!'
                 : 'Product added successfully! Price is pending admin approval.';
 
             if ($request->wantsJson()) {
@@ -343,10 +396,10 @@ class ProductController extends Controller
                 $commodity->load(['category', 'prices.market']);
                 $latestPrice = $commodity->prices->first();
                 $commodity->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
-                $commodity->market_name = $market->market_name; 
+                $commodity->market_name = $market->market_name;
                 $commodity->location = $market->location;
                 $commodity->category_name = $commodity->category->category_name ?? '';
-                
+
                 return response()->json(['success' => true, 'product' => $commodity, 'message' => $msg]);
             }
 
@@ -399,11 +452,11 @@ class ProductController extends Controller
             }
 
             // Update latest price for THIS user at the market
-            
-           $price = $commodity->prices()
-                  ->where('price_id', $request->price_id)
-                  ->where('user_id', \Illuminate\Support\Facades\Auth::id())
-                  ->first();
+
+            $price = $commodity->prices()
+                ->where('price_id', $request->price_id)
+                ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+                ->first();
 
             $status = 'pending';
             if ($commodity->min_price !== null && $commodity->max_price !== null) {
@@ -443,16 +496,16 @@ class ProductController extends Controller
             // check for price alerts
             if ($status === 'approved') {
                 $alerts = \App\Models\PriceAlert::where('commodity_id', $id)
-                            ->where('target_price', '>=', $request->productPrice)
-                            ->get();
+                    ->where('target_price', '>=', $request->productPrice)
+                    ->get();
 
                 foreach ($alerts as $alert) {
                     $alert->user->notify(new \App\Notifications\PriceDrop($commodity, $request->productPrice));
                 }
             }
 
-            $msg = $status === 'approved' 
-                ? 'Product updated successfully!' 
+            $msg = $status === 'approved'
+                ? 'Product updated successfully!'
                 : 'Product updated! Price is pending admin approval.';
 
             if ($request->wantsJson()) {
@@ -469,7 +522,7 @@ class ProductController extends Controller
 
             return redirect()->back()->with('success', $msg);
         } catch (\Exception $e) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
             }
             return redirect()->back()->with('error', 'Error updating product.');

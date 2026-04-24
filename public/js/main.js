@@ -430,12 +430,12 @@
   // Profile Modal Functions
   window.openProfileModal = function () {
     const overlay = document.getElementById('profileOverlay');
-    if (overlay) overlay.style.display = 'flex';
+    if (overlay) overlay.classList.add('show');
   };
 
   window.closeProfileModal = function () {
     const overlay = document.getElementById('profileOverlay');
-    if (overlay) overlay.style.display = 'none';
+    if (overlay) overlay.classList.remove('show');
     cancelProfileEdit();
   };
 
@@ -460,7 +460,30 @@
   };
 
   window.saveProfileEdits = function () {
-    document.getElementById('profileEditForm').submit();
+    const form = document.getElementById('profileEditForm');
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value
+      }
+    })
+    .then(async response => {
+      const data = await response.json();
+      if (response.ok && data.success) {
+        location.reload(); 
+      } else {
+        const errorMsg = data.message || 'Update failed';
+        alert(errorMsg);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('An error occurred. Please check your connection.');
+    });
   };
 
   window.toggleDarkMode = toggleDarkMode;

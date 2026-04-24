@@ -18,7 +18,7 @@ class AdminSeeder extends Seeder
             User::create([
                 'name' => 'Admin User',
                 'email' => 'Admin',
-                'password' => Hash::make('Admin'), 
+                'password' => Hash::make('Admin'),
                 'type' => 'admin',
                 'phone' => '0000000000',
             ]);

@@ -1,287 +1,185 @@
-<!-- Global Profile Modal -->
-<div class="modal-overlay" id="globalProfileModalOverlay">
-    <div class="modal" id="globalProfileModal">
-        <div class="modal-header">
-            <h3>My profile</h3>
-            <button class="close-modal-btn" onclick="closeGlobalProfileModal()">×</button>
-        </div>
-        
-        <div class="modal-body">
-            <!-- Loading State -->
-            <div id="profileLoading" style="text-align:center; padding:20px;">
-                <div class="spinner"></div> Loading...
-            </div>
-
-            <!-- Profile Content -->
-            <div id="profileContent" style="display:none;">
-                <div class="profile-header">
-                    <div class="profile-avatar">
-                        <span id="profileAvatarInitial">U</span>
-                        <img id="profileAvatarImg" src="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;">
-                    </div>
-                    <div class="profile-info-text">
-                        <div class="profile-name" id="displayProfileName">User Name</div>
-                        <div class="profile-email" id="displayProfileEmail">email@example.com</div>
-                        <span class="profile-role" id="displayProfileRole">USER</span>
-                    </div>
-                    <button class="edit-profile-btn" id="editProfileBtn" onclick="toggleProfileEditMode()">
-                        ✏️ Edit
-                    </button>
-                </div>
-
-                <!-- View Mode -->
-                <div id="profileViewMode">
-                    <div class="profile-details-list">
-                        <div class="detail-row">
-                            <span class="label">Phone</span>
-                            <span class="value" id="viewPhone">Not set</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="label">Company</span>
-                            <span class="value" id="viewCompany">Not set</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="label">Address</span>
-                            <span class="value" id="viewAddress">Not set</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="label">Bio</span>
-                            <span class="value" id="viewBio">Not set</span>
-                        </div>
-                    </div>
-
-                    <div class="profile-stats">
-                        <div class="detail-row">
-                            <span class="label">Role</span>
-                            <span class="value" id="viewRole">User</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="label">Products Listed</span>
-                            <span class="value" id="statProductsCount">0</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="label">Average Price</span>
-                            <span class="value" id="statAvgPrice">0 EGP</span>
-                        </div>
-                         <div class="detail-row">
-                            <span class="label">Price Range</span>
-                            <span class="value" id="statPriceRange">0 EGP - 0 EGP</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Edit Mode Form -->
-                <form id="profileEditForm" style="display:none;" onsubmit="submitProfileUpdate(event)">
-                    @csrf
-                    <div class="form-group">
-                        <label>Avatar</label>
-                        <input type="file" name="avatar" accept="image/*" class="form-input">
-                    </div>
-                     <div class="form-group">
-                        <label>Phone</label>
-                        <input type="text" name="phone" id="editPhone" class="form-input" placeholder="01xxxxxxxxx">
-                    </div>
-                    <div class="form-group">
-                        <label>Company</label>
-                        <input type="text" name="company" id="editCompany" class="form-input" placeholder="Company Name">
-                    </div>
-                    <div class="form-group">
-                        <label>Address</label>
-                        <input type="text" name="address" id="editAddress" class="form-input" placeholder="Full Address">
-                    </div>
-                    <div class="form-group">
-                        <label>Bio</label>
-                        <textarea name="bio" id="editBio" class="form-input" rows="3" placeholder="Short bio..."></textarea>
-                    </div>
-                    
-                    <div class="form-actions">
-                        <button type="button" class="btn-cancel" onclick="toggleProfileEditMode()">Cancel</button>
-                        <button type="submit" class="btn-save">Save Changes</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        
-        <div class="modal-footer" id="profileFooter">
-            <button class="btn-ok" onclick="closeGlobalProfileModal()">OK</button>
-        </div>
+<!-- Profile Modal -->
+<div id="profileOverlay" class="modal-overlay">
+  <div class="modal" style="border-radius: 20px; padding: 0; overflow: hidden; max-width: 400px; width: 100%;">
+    
+    <!-- Header -->
+    <div class="modal-header" style="background: white; padding: 20px 24px 10px; border-bottom: none; display: flex; align-items: center; justify-content: space-between;">
+      <div class="modal-title" style="font-size: 20px; font-weight: 800; color: #2c3e50;">My profile</div>
+      <button class="modal-close" onclick="closeProfileModal()" style="background: #f1f2f6; width: 30px; height: 30px; border-radius: 50%; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; color: #7f8c8d; cursor: pointer;">×</button>
     </div>
+
+    @php
+        $user = Auth::user();
+        if (!$user) return; // Don't render if not logged in
+        $role = strtolower($user->type ?? 'user'); // Changed from role to type to match User model
+        
+        // Colors
+        $roleColor = match($role) {
+            'admin' => '#e74c3c',
+            'vendor' => '#2c3e50', 
+            default => '#3498db',
+        };
+        $roleBg = match($role) {
+            'admin' => '#fdedec',
+            'vendor' => '#f1f2f6', 
+            default => '#ebf5fb',
+        };
+        
+
+    @endphp
+
+    <div class="modal-body" style="padding: 0 24px 24px;">
+      
+      <!-- Top Section: Avatar, Info, Edit -->
+      <div style="display: flex; align-items: flex-start; gap: 15px; margin-bottom: 25px; position: relative;">
+        <!-- Avatar -->
+         @if($user->avatar)
+          <img src="{{ asset('storage/' . $user->avatar) }}" class="avatar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        @else
+          <div class="avatar" style="width: 80px; height: 80px; border-radius: 50%; background: #e74c3c; color: white; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);">{{ substr($user->name ?? 'U', 0, 1) }}</div>
+        @endif
+
+        <div style="flex: 1;">
+          <div style="font-weight: 700; font-size: 16px; color: #2c3e50; line-height: 1.2;">{{ $user->name }}</div>
+          <div style="font-size: 13px; color: #7f8c8d; margin-bottom: 8px;">{{ $user->email }}</div>
+          
+          <!-- Role Badge -->
+          <div style="display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 6px; background: {{ $roleBg }}; color: {{ $roleColor }}; text-transform: uppercase; letter-spacing: 0.5px;">
+            {{ ucfirst($role) }}
+          </div>
+        </div>
+
+        <!-- Edit Button -->
+        @if($role === 'vendor')
+        <button id="profileEditBtn" onclick="enterProfileEditMode()" style="background: #f8f9fa; border: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #2c3e50; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+          <span>✏️</span> Edit
+        </button>
+        @endif
+      </div>
+
+      <!-- View Mode: Details List & Stats -->
+      <div id="profileInfo">
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          <!-- Shared Personal Info -->
+           @php
+            if (!function_exists('renderProfileRow')) {
+                function renderProfileRow($label, $value, $isBold = false) {
+                     $valStyle = $isBold ? 'font-weight: 600; color: #2c3e50;' : 'color: #2c3e50;';
+                     $displayValue = $value ?: 'Not set';
+                     $finalValStyle = $value ? $valStyle : 'color: #95a5a6; font-style: italic;';
+                     
+                     echo '<div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding-bottom: 12px; border-bottom: 1px solid #f1f2f6;">
+                            <div style="color: #95a5a6;">' . $label . '</div>
+                            <div style="' . $finalValStyle . '">' . $displayValue . '</div>
+                          </div>';
+                }
+            }
+          @endphp
+
+
+          {{ renderProfileRow('Phone', $user->phone) }}
+          {{ renderProfileRow('Location', $user->address) }}
+          {{ renderProfileRow('Account type (vendor)', ucfirst($role)) }}
+          {{ renderProfileRow('Bio', $user->bio) }}
+
+
+
+        </div>
+      </div>
+
+      <!-- Edit Form (Hidden by default) -->
+      <form id="profileEditForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" style="display:none; margin-top:10px;">
+          @csrf
+          <div style="display:grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 15px;">
+            <div>
+              <label style="font-size: 12px; color: #95a5a6; margin-bottom: 4px; display: block;">Phone</label>
+              <input class="input" name="phone" value="{{ $user->phone }}" style="margin-bottom: 0;" placeholder="01xxxxxxxxx" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 15px;">
+             <label style="font-size: 12px; color: #95a5a6; margin-bottom: 4px; display: block;">Location</label>
+             <input class="input" name="address" value="{{ $user->address }}" style="margin-bottom: 0;" placeholder="City, Area" />
+          </div>
+
+          <div style="margin-bottom: 15px;">
+             <label style="font-size: 12px; color: #95a5a6; margin-bottom: 4px; display: block;">Bio</label>
+             <textarea class="input" name="bio" rows="3" style="margin-bottom: 0;">{{ $user->bio }}</textarea>
+          </div>
+
+          <div style="margin-bottom: 5px;">
+             <label style="font-size: 12px; color: #95a5a6; margin-bottom: 4px; display: block;">Profile Image</label>
+             <input class="input" type="file" name="avatar" accept="image/*" style="padding: 10px;" />
+          </div>
+      </form>
+      
+      <!-- Footer Actions -->
+      <div class="modal-actions" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()" style="display:none; background: #f1f2f6; color: #7f8c8d; border-radius: 8px; padding: 10px 20px;">Cancel</button>
+        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()" style="display:none; background: #e74c3c; color: white; border-radius: 8px; padding: 10px 20px; box-shadow: 0 4px 10px rgba(231, 76, 60, 0.2);">Save</button>
+        <button class="modal-btn primary" id="profileOkBtn" onclick="closeProfileModal()">OK</button>
+      </div>
+
+    </div>
+  </div>
 </div>
 
 <style>
-    /* Scoped styles for the profile modal to match design */
-    #globalProfileModalOverlay { z-index: 9999; }
-    #globalProfileModal { max-width: 400px; width: 90%; border-radius: 20px; padding: 0; overflow: hidden; }
-    
-    .profile-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding: 20px 20px 0; }
-    .profile-avatar { width: 60px; height: 60px; background: #e74c3c; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; flex-shrink: 0; }
-    .profile-info-text { flex: 1; }
-    .profile-name { font-weight: 700; font-size: 16px; color: #2c3e50; }
-    .profile-email { font-size: 13px; color: #7f8c8d; margin-bottom: 5px; }
-    .profile-role { display: inline-block; background: #f1f2f6; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #2c3e50; text-transform: uppercase; letter-spacing: 0.5px; }
-    
-    .edit-profile-btn { border: none; background: #ecf0f1; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-    .edit-profile-btn:hover { background: #dfe6e9; }
-
-    .modal-body { padding: 0 20px; max-height: 70vh; overflow-y: auto; }
-    
-    .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f1f1; font-size: 14px; }
-    .detail-row:last-child { border-bottom: none; }
-    .detail-row .label { color: #95a5a6; }
-    .detail-row .value { font-weight: 600; color: #2c3e50; text-align: right; }
-
-    .profile-stats { margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px; }
-
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 12px; color: #7f8c8d; margin-bottom: 5px; }
-    .form-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
-    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-    
-    .btn-save { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-cancel { background: transparent; color: #7f8c8d; border: 1px solid #ddd; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-
-    .modal-footer { padding: 20px; justify-content: flex-end; border-top: none; }
-    .btn-ok { background: #e74c3c; color: white; border: none; padding: 10px 30px; border-radius: 25px; font-weight: 700; cursor: pointer; width: 100%; }
-
-    /* Dark mode support */
-    body.dark-mode #globalProfileModal { background: #2c3e50; color: #ecf0f1; }
-    body.dark-mode .profile-name { color: #ecf0f1; }
-    body.dark-mode .detail-row { border-bottom-color: #34495e; }
-    body.dark-mode .detail-row .value { color: #ecf0f1; }
-    body.dark-mode .edit-profile-btn { background: #34495e; color: #ecf0f1; }
-    body.dark-mode .form-input { background: #34495e; border-color: #465d70; color: white; }
-    body.dark-mode .profile-role { background: #34495e; color: #ecf0f1; }
+    /* Dark mode support for Profile Modal */
+    body.dark-mode #profileOverlay .modal {
+        background: #2c3e50 !important;
+        color: #ecf0f1 !important;
+    }
+    body.dark-mode #profileOverlay .modal-header {
+        background: #2c3e50 !important;
+    }
+    body.dark-mode #profileOverlay .modal-title {
+        color: #ecf0f1 !important;
+    }
+    body.dark-mode #profileOverlay .modal-close {
+        background: #34495e !important;
+        color: #bdc3c7 !important;
+    }
+    body.dark-mode #profileOverlay #profileInfo > div > div {
+        border-bottom-color: #34495e !important;
+    }
+    body.dark-mode #profileOverlay #profileInfo [style*="color: #2c3e50"] {
+        color: #ecf0f1 !important;
+    }
+    body.dark-mode #profileOverlay #profileEditBtn {
+        background: #34495e !important;
+        color: #ecf0f1 !important;
+    }
+    body.dark-mode #profileOverlay .input {
+        background: #34495e !important;
+        border-color: #465d70 !important;
+        color: #ecf0f1 !important;
+    }
+    body.dark-mode #profileOverlay .input::placeholder {
+        color: #7f8c8d !important;
+    }
+    body.dark-mode #profileOverlay .modal-btn:not(.primary) {
+        background: #34495e !important;
+        color: #bdc3c7 !important;
+    }
 </style>
 
 <script>
-    const globalProfileModalOverlay = document.getElementById('globalProfileModalOverlay');
-    const profileContent = document.getElementById('profileContent');
-    const profileLoading = document.getElementById('profileLoading');
-    const profileViewMode = document.getElementById('profileViewMode');
-    const profileEditForm = document.getElementById('profileEditForm');
-    const profileFooter = document.getElementById('profileFooter');
-    let isProfileEditMode = false;
-
-    function openGlobalProfileModal() {
-        globalProfileModalOverlay.classList.add('show');
-        loadProfileData();
-    }
-
-    function closeGlobalProfileModal() {
-        globalProfileModalOverlay.classList.remove('show');
-        resetProfileModal();
-    }
-
-    function resetProfileModal() {
-        isProfileEditMode = false;
-        profileEditForm.style.display = 'none';
-        profileViewMode.style.display = 'block';
-        profileFooter.style.display = 'flex';
-        document.getElementById('editProfileBtn').style.display = 'flex';
-    }
-
-    function toggleProfileEditMode() {
-        isProfileEditMode = !isProfileEditMode;
-        if (isProfileEditMode) {
-            profileViewMode.style.display = 'none';
-            profileEditForm.style.display = 'block';
-            profileFooter.style.display = 'none'; // Hide OK button in edit mode
-            document.getElementById('editProfileBtn').style.display = 'none';
-            
-            // Populate form with current values
-            document.getElementById('editPhone').value = document.getElementById('viewPhone').innerText !== 'Not set' ? document.getElementById('viewPhone').innerText : '';
-            document.getElementById('editCompany').value = document.getElementById('viewCompany').innerText !== 'Not set' ? document.getElementById('viewCompany').innerText : '';
-            document.getElementById('editAddress').value = document.getElementById('viewAddress').innerText !== 'Not set' ? document.getElementById('viewAddress').innerText : '';
-            document.getElementById('editBio').value = document.getElementById('viewBio').innerText !== 'Not set' ? document.getElementById('viewBio').innerText : '';
-        } else {
-            resetProfileModal();
+    // Define the global functions needed to open/close this specific modal
+    window.openGlobalProfileModal = function() {
+        const overlay = document.getElementById('profileOverlay');
+        if (overlay) {
+            overlay.classList.add('show');
         }
-    }
+    };
 
-    function loadProfileData() {
-        profileLoading.style.display = 'block';
-        profileContent.style.display = 'none';
+    window.closeGlobalProfileModal = function() {
+        const overlay = document.getElementById('profileOverlay');
+        if (overlay) overlay.classList.remove('show');
+        if (typeof cancelProfileEdit === 'function') cancelProfileEdit();
+    };
 
-        fetch('{{ route("profile.data") }}')
-            .then(response => response.json())
-            .then(data => {
-                const user = data.user;
-                const stats = data.stats;
-
-                // Header
-                document.getElementById('displayProfileName').innerText = user.name;
-                document.getElementById('displayProfileEmail').innerText = user.email;
-                document.getElementById('displayProfileRole').innerText = user.type.toUpperCase();
-                
-                if (user.avatar) {
-                    document.getElementById('profileAvatarInitial').style.display = 'none';
-                    const img = document.getElementById('profileAvatarImg');
-                    img.src = '{{ asset("storage") }}/' + user.avatar;
-                    img.style.display = 'block';
-                } else {
-                     document.getElementById('profileAvatarInitial').style.display = 'block';
-                     document.getElementById('profileAvatarInitial').innerText = user.name.charAt(0).toUpperCase();
-                     document.getElementById('profileAvatarImg').style.display = 'none';
-                }
-
-                // Details
-                setTextOrNotSet('viewPhone', user.phone);
-                setTextOrNotSet('viewCompany', user.company);
-                setTextOrNotSet('viewAddress', user.address);
-                setTextOrNotSet('viewBio', user.bio);
-                
-                // Stats
-                document.getElementById('viewRole').innerText = user.type.charAt(0).toUpperCase() + user.type.slice(1);
-                document.getElementById('statProductsCount').innerText = stats.products_count;
-                document.getElementById('statAvgPrice').innerText = Math.round(stats.average_price) + ' EGP';
-                document.getElementById('statPriceRange').innerText = stats.price_range_min + ' EGP - ' + stats.price_range_max + ' EGP';
-
-                profileLoading.style.display = 'none';
-                profileContent.style.display = 'block';
-            })
-            .catch(err => {
-                console.error(err);
-                profileLoading.innerHTML = '<span style="color:red">Failed to load profile</span>';
-            });
-    }
-
-    function setTextOrNotSet(elementId, value) {
-        document.getElementById(elementId).innerText = value ? value : 'Not set';
-    }
-
-    function submitProfileUpdate(event) {
-        event.preventDefault();
-        const formData = new FormData(event.target);
-
-        fetch('{{ route("profile.update") }}', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}' // Ensure this token is available
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Refresh data to show updates
-                loadProfileData();
-                toggleProfileEditMode();
-                // Optional: Update avatar in navbar if it changed
-                if (data.avatar_url) {
-                    const navAvatar = document.querySelector('.user-info .avatar'); // Assuming this selector
-                    if (navAvatar) {
-                        if (navAvatar.tagName === 'IMG') {
-                            navAvatar.src = data.avatar_url;
-                        } else {
-                            // Convert div avatar to img avatar if needed, logic might be complex so simplest is reload page
-                            // But for now, let's just rely on profile modal update
-                        }
-                    }
-                }
-            } else {
-                alert('Update failed');
-            }
-        })
-        .catch(err => console.error('Error updating profile:', err));
-    }
+    // Alias for main.js compatibility if needed
+    window.closeProfileModal = window.closeGlobalProfileModal;
+    window.openProfileModal = window.openGlobalProfileModal;
 </script>

@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Market Pro - Login</title>
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
+
 <body class="login-bg">
 
   <div id="loginPage" class="page-container active">
     <!-- Header with title and dark mode toggle -->
-    <div style="position:absolute; top:20px; left:25px; right:25px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
+    <div
+      style="position:absolute; top:20px; left:25px; right:25px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
       <div style="font-size:16px; color:#888; font-weight:500; letter-spacing:0.5px;">Market Pro</div>
-      <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;" title="Toggle Dark Mode">🌓</button>
+      <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;"
+        title="Toggle Dark Mode">🌓</button>
     </div>
 
     <div class="page">
@@ -47,13 +51,13 @@
               <div class="person-shoe right"></div>
             </div>
           </div>
-          
+
           <div class="phone">
             <div class="phone-notch"></div>
             <div class="phone-content">
               <div class="phone-title">Sign In</div>
               <div class="phone-subtitle">
-                Lorem ipsum dolor sit amet,<br/>consectetur adipiscing elit.
+                Lorem ipsum dolor sit amet,<br />consectetur adipiscing elit.
               </div>
               <div class="phone-field"></div>
               <div class="phone-field"></div>
@@ -69,16 +73,21 @@
 
           <form id="loginFormAuth" action="{{ route('login.user') }}" method="POST">
             @csrf
-            
+
             @if($errors->any())
-                <div style="background-color: #fceceb; color: #e74c3c; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f9d8d6; display: flex; align-items: center; gap: 8px;">
-                    <svg class="icon" viewBox="0 0 24 24" style="width:20px; height:20px; flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    <span>
-                        @foreach ($errors->all() as $error)
-                            {{ $error }}<br>
-                        @endforeach
-                    </span>
-                </div>
+              <div
+                style="background-color: #fceceb; color: #e74c3c; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f9d8d6; display: flex; align-items: center; gap: 8px;">
+                <svg class="icon" viewBox="0 0 24 24" style="width:20px; height:20px; flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>
+                  @foreach ($errors->all() as $error)
+                    {{ $error }}<br>
+                  @endforeach
+                </span>
+              </div>
             @endif
 
             <label for="email">E-mail or Username</label>
@@ -86,7 +95,8 @@
             <div id="emailError" class="error-message"></div>
 
             <label for="password">Password</label>
-            <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" />
+            <input id="password" name="password" type="password" placeholder="Enter password"
+              autocomplete="current-password" />
             <div id="passwordError" class="error-message"></div>
 
             <div class="help-text" style="text-align:right; margin-top:-6px; margin-bottom:10px;">
@@ -141,12 +151,15 @@
                 <div style="font-weight:600; color:#2c3e50;" id="profileName">User name</div>
                 <div style="font-size:12px; color:#7f8c8d;" id="profileEmail">user@mail.com</div>
               </div>
-              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()" style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
+              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()"
+                style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
             </div>
           </div>
         </div>
 
-        <div id="profileRoleBadge" style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;"></div>
+        <div id="profileRoleBadge"
+          style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;">
+        </div>
 
         <!-- View mode info -->
         <div id="profileInfo" style="margin-top:12px; font-size:13px;"></div>
@@ -177,7 +190,8 @@
           <div style="margin-top:10px;">
             <label style="font-size:12px; color:#7f8c8d;">Profile image</label>
             <input class="input" type="file" id="profileAvatarInput" accept="image/*" />
-            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the avatar.</div>
+            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the
+              avatar.</div>
           </div>
         </div>
 
@@ -186,8 +200,10 @@
       </div>
 
       <div class="modal-actions">
-        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()" style="display:none;">Cancel</button>
-        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()" style="display:none;">Save</button>
+        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()"
+          style="display:none;">Cancel</button>
+        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()"
+          style="display:none;">Save</button>
         <button class="modal-btn primary" id="profileOkBtn" onclick="closeProfileModal()">OK</button>
       </div>
     </div>
@@ -196,4 +212,9 @@
 
   <script src="{{ asset('js/main.js') }}"></script>
 </body>
+
+</html>
+<script src="{{ asset('js/main.js') }}"></script>
+</body>
+
 </html>

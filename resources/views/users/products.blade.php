@@ -575,19 +575,13 @@
           <div class="search-area">
             <form action="{{ route('products') }}" method="GET" class="search-box">
               <input type="hidden" name="sort" value="{{ request('sort') }}">
-              <input type="hidden" name="category" value="{{ request('category') }}">
+              <input type="hidden" name="market" value="{{ request('market') }}">
               <button type="submit" class="icon-box" style="border:none; background:none; cursor:pointer;">
                  <svg class="icon" viewBox="0 0 24 24" style="width:16px; height:16px; color:#95a5a6;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               </button>
               <input type="text" name="search" class="search-input" placeholder="Search Best Prices" value="{{ request('search') }}" />
             </form>
             
-            @if(Auth::user()->type !== 'vendor')
-            <a href="{{ route('price-alerts.index') }}" class="alarm-btn" style="text-decoration:none;">
-              <span class="alarm-icon">🔔</span>
-              <span class="alarm-text">Price Alerts</span>
-            </a>
-            @endif
           </div>
 
           @if(Auth::user()->type !== 'vendor')
@@ -598,7 +592,7 @@
             </div>
             <div class="notification-dropdown" id="notificationDropdown" onclick="event.stopPropagation()">
                <div class="notification-header">
-                  <span>Notifications ðŸ””</span>
+                  <span>Notifications 🔔</span>
                </div>
                <div class="notification-list" id="notificationList">
                   <div style="text-align:center; padding:20px; color:#95a5a6;">No new notifications</div>
@@ -624,12 +618,14 @@
             </div>
 
              <div class="user-links">
-                <div class="user-link" id="myProfileBtn" onclick="openGlobalProfileModal()">
+               @if(Auth::user()->type === 'vendor')
+               <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
                  <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
                    <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 </div>
                 <span>My Profile</span>
               </div>
+              @endif
               <div class="user-link" onclick="toggleDarkMode()">
                  <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -694,13 +690,13 @@
 
             <div style="position:relative; display:inline-block;">
                 <button class="small-category-btn" onclick="const list = this.nextElementSibling; document.querySelectorAll('.category-dropdown-list').forEach(el => { if(el !== list) el.style.display = 'none'; }); list.style.display = list.style.display === 'block' ? 'none' : 'block'; event.stopPropagation();">
-                  <span>{{ $categories->where('category_id', request('category'))->first()->category_name ?? 'All categories' }}</span>
+                  <span>{{ $markets->where('market_id', request('market'))->first()->market_name ?? 'All markets' }}</span>
                   <span style="font-size:10px;">▼</span>
                 </button>
                 <div class="category-dropdown-list">
-                    <a href="{{ route('products', array_merge(request()->all(), ['category' => ''])) }}" class="category-option">All categories</a>
-                    @foreach($categories as $category)
-                        <a href="{{ route('products', array_merge(request()->all(), ['category' => $category->category_id])) }}" class="category-option">{{ $category->category_name }}</a>
+                    <a href="{{ route('products', array_merge(request()->except('market'), ['market' => ''])) }}" class="category-option">All markets</a>
+                    @foreach($markets as $market)
+                        <a href="{{ route('products', array_merge(request()->except('category'), ['market' => $market->market_id])) }}" class="category-option">{{ $market->market_name }}</a>
                     @endforeach
                 </div>
             </div>
@@ -731,6 +727,11 @@
                         </div>
                         <span style="letter-spacing:1px; text-transform:uppercase; text-shadow:0 2px 4px rgba(0,0,0,0.3);">Under Review</span>
                     </div>
+                @elseif($price->status === 'rejected')
+                    <div style="position:absolute; top:15px; left:15px; background:rgba(231, 76, 60, 0.9); color:white; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:800; z-index:10; display:flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(231, 76, 60, 0.3); backdrop-filter:blur(5px); border:1px solid rgba(255,255,255,0.2); text-transform:uppercase; letter-spacing:0.5px;">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                        <span>Price Rejected</span>
+                    </div>
                 @endif
                 @if($product->image)
                     @php $imgSrc = Str::startsWith($product->image, 'http') ? $product->image : asset('storage/' . $product->image); @endphp
@@ -746,7 +747,7 @@
                 </button>
                 @endif
               </div>
-              <a href="{{ route('products.show', $product->commodity_id) }}" class="product-info-spa" style="text-decoration:none; display:block;">
+              <a href="{{ route('products.show', ['id' => $product->commodity_id, 'price_id' => $price->price_id]) }}" class="product-info-spa" style="text-decoration:none; display:block;">
                 <div class="product-name-spa">{{ $product->commodity_name }}</div>
                  <div class="product-meta-spa">
                    <svg class="icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -991,6 +992,64 @@
               }
           } catch (e) { console.error(e); }
       }
+
+      // Notifications Logic
+      function toggleNotifications(event) {
+          event.stopPropagation();
+          const dropdown = document.getElementById('notificationDropdown');
+          document.querySelectorAll('.category-dropdown-list').forEach(el => el.style.display = 'none');
+          
+          dropdown.classList.toggle('active');
+          if (dropdown.classList.contains('active')) {
+              fetchNotifications();
+          }
+      }
+
+      async function fetchNotifications() {
+          try {
+              const res = await fetch("{{ route('notifications.index') }}");
+              const notifications = await res.json();
+              const list = document.getElementById('notificationList');
+              const badge = document.getElementById('notificationBadge');
+              
+              if (notifications.length > 0) {
+                  badge.style.display = 'flex';
+                  badge.textContent = notifications.length;
+                  list.innerHTML = '';
+                  notifications.forEach(n => {
+                      const msg = n.data.message || n.data;
+                      const div = document.createElement('div');
+                      div.style.padding = '15px';
+                      div.style.borderBottom = '1px solid #f1f5f9';
+                      div.style.fontSize = '14px';
+                      div.innerHTML = `
+                          <div class="notification-item-text">${msg}</div>
+                      `;
+                      list.appendChild(div);
+                  });
+              } else {
+                  badge.style.display = 'none';
+                  list.innerHTML = '<div style="text-align:center; padding:20px; color:#95a5a6;">No new notifications</div>';
+              }
+          } catch (e) {
+              console.error(e);
+          }
+      }
+
+      document.addEventListener('click', () => {
+          const dropdown = document.getElementById('notificationDropdown');
+          if (dropdown) dropdown.classList.remove('active');
+          document.querySelectorAll('.category-dropdown-list').forEach(el => el.style.display = 'none');
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+          fetchNotifications();
+      });
   </script>
+  <style>
+      .notification-item-text { color: #2d3748; }
+      body.dark-mode .notification-item-text { color: #f7fafc; }
+      body.dark-mode .notification-list div[style*="border-bottom"] { border-color: #334155 !important; }
+  </style>
 </body>
 </html>

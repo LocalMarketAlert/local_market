@@ -18,22 +18,24 @@ class DashboardController extends Controller
         $isVendor = Auth::user()->type === 'vendor';
 
         // Statistics
-        $totalProducts = Commodity::when($isVendor, function($q) use ($userId) {
-            return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
+        $totalProducts = Commodity::when($isVendor, function ($q) use ($userId) {
+            return $q->whereHas('prices', function ($subQ) use ($userId) {
+                $subQ->where('user_id', $userId); });
         })->count();
-        
+
         $totalFavorites = Favorite::where('user_id', $userId)->count();
-        
+
         // Top Category
         $topCategoryRow = Commodity::select('category_id')
-            ->when($isVendor, function($q) use ($userId) {
-                return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
+            ->when($isVendor, function ($q) use ($userId) {
+                return $q->whereHas('prices', function ($subQ) use ($userId) {
+                    $subQ->where('user_id', $userId); });
             })
             ->selectRaw('count(*) as count')
             ->groupBy('category_id')
             ->orderByDesc('count')
             ->first();
-            
+
         $topCategory = '-';
         if ($topCategoryRow && $topCategoryRow->category) {
             $topCategory = $topCategoryRow->category->category_name;
@@ -48,8 +50,9 @@ class DashboardController extends Controller
 
         // Recent Products
         $recentProducts = Commodity::with(['category', 'prices.market'])
-            ->when($isVendor, function($q) use ($userId) {
-                return $q->whereHas('prices', function($subQ) use ($userId) { $subQ->where('user_id', $userId); });
+            ->when($isVendor, function ($q) use ($userId) {
+                return $q->whereHas('prices', function ($subQ) use ($userId) {
+                    $subQ->where('user_id', $userId); });
             })
             ->latest() // Order by created_at desc
             ->take(6)
@@ -58,6 +61,7 @@ class DashboardController extends Controller
         // Transform recent products for easier view consumption (similar to ProductController)
         $recentProducts->transform(function ($product) use ($userId) {
             $latestPrice = $product->prices->sortByDesc('date')->first();
+            $product->price_id = $latestPrice ? $latestPrice->price_id : 'N/A';
             $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
             $product->price_status = $latestPrice ? $latestPrice->status : 'approved';
             $product->market_name = $latestPrice && $latestPrice->market ? $latestPrice->market->market_name : $product->location;

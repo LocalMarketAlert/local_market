@@ -19,7 +19,8 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    function login_user(Request $request){
+    function login_user(Request $request)
+    {
         // Allow 'Admin' as a valid email for the special admin user
         if ($request->email === 'Admin') {
             $validate = $request->validate([
@@ -33,19 +34,19 @@ class AuthController extends Controller
             ]);
         }
 
-        if(Auth::attempt(['email'=> $request->email , 'password' => $request->password])){
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
             if (Auth::user()->type === 'admin') {
                 return redirect()->route('admin.dashboard');
             }
             return redirect('/dashboard');
-        }else{
+        } else {
             return back()->withErrors('بيانات دخول خاطئة');
         }
     }
 
     function save(Request $request)
     {
-        $validate =$request->validate(
+        $validate = $request->validate(
             [
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
@@ -58,12 +59,12 @@ class AuthController extends Controller
         );
 
 
-       $user= User::create([
-            'name'=>$validate['name'],
+        $user = User::create([
+            'name' => $validate['name'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
-            'type'=> $request->input('type'),
-            'phone'=>$request->phone
+            'type' => $request->input('type'),
+            'phone' => $request->phone
         ]);
 
 
@@ -72,13 +73,14 @@ class AuthController extends Controller
 
     }
 
-    function logout(Request $request){
+    function logout(Request $request)
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/');
 
     }
-    
+
 }
-      
+

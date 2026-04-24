@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,13 +8,16 @@
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <script src="{{ asset('js/main.js') }}" defer></script>
 </head>
+
 <body class="signup-bg">
 
   <div id="signupPage" class="page-container active">
     <!-- Header with title and dark mode toggle -->
-    <div style="position:absolute; top:20px; left:25px; right:25px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
+    <div
+      style="position:absolute; top:20px; left:25px; right:25px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
       <div style="font-size:16px; color:#888; font-weight:500; letter-spacing:0.5px;">Market Pro</div>
-      <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;" title="Toggle Dark Mode">🌓</button>
+      <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;"
+        title="Toggle Dark Mode">🌓</button>
     </div>
 
     <div class="page">
@@ -78,25 +82,22 @@
           <p>Fill in the form below to get instant access</p>
 
           <form id="signupFormAuth" action="{{ route('addUSER') }}" method="POST">
-             @if ($errors->any())
-                <div class="alert alert-danger" style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-                    <ul style="list-style: none; padding: 0; margin: 0;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-             @endif
-             @csrf
-            
-             <div class="signup-as">
+            @if ($errors->any())
+              <div class="alert alert-danger"
+                style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                  @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            @endif
+            @csrf
+
+            <div class="signup-as" style="display:none;">
               Sign up as:<br />
               <label>
-                <input type="radio" name="type" value="user" checked />
-                User
-              </label>
-              <label>
-                <input type="radio" name="type" value="vendor" />
+                <input type="radio" name="type" value="vendor" checked />
                 Vendor
               </label>
             </div>
@@ -110,8 +111,9 @@
 
             <input id="signupEmail" name="email" type="email" placeholder="Email" required />
             <input id="signupPassword" name="password" type="password" placeholder="Password" required />
-            <input id="confirmPassword" name="password_confirmation" type="password" placeholder="Confirm password" required />
-            <input id="phoneNumber" name="phone" type="tel" placeholder="Phone number" /> 
+            <input id="confirmPassword" name="password_confirmation" type="password" placeholder="Confirm password"
+              required />
+            <input id="phoneNumber" name="phone" type="tel" placeholder="Phone number" />
             <!-- Added name="phone" just in case backend expects it, though not strictly in previous form -->
 
             <button type="submit" class="btn">Sign up</button>
@@ -144,12 +146,15 @@
                 <div style="font-weight:600; color:#2c3e50;" id="profileName">User name</div>
                 <div style="font-size:12px; color:#7f8c8d;" id="profileEmail">user@mail.com</div>
               </div>
-              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()" style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
+              <button class="modal-btn" id="profileEditBtn" onclick="enterProfileEditMode()"
+                style="padding:8px 12px; border-radius:999px;">✏️ Edit</button>
             </div>
           </div>
         </div>
 
-        <div id="profileRoleBadge" style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;"></div>
+        <div id="profileRoleBadge"
+          style="display:none; margin-left:46px; margin-top:-4px; width:fit-content; font-size:11px; padding:4px 10px; border-radius:999px; background:#f1f2f6; color:#2c3e50; font-weight:700; letter-spacing:.5px;">
+        </div>
 
         <!-- View mode info -->
         <div id="profileInfo" style="margin-top:12px; font-size:13px;"></div>
@@ -180,7 +185,8 @@
           <div style="margin-top:10px;">
             <label style="font-size:12px; color:#7f8c8d;">Profile image</label>
             <input class="input" type="file" id="profileAvatarInput" accept="image/*" />
-            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the avatar.</div>
+            <div style="font-size:12px; color:#95a5a6; margin-top:6px;">Optional — choose an image to replace the
+              avatar.</div>
           </div>
         </div>
 
@@ -189,12 +195,18 @@
       </div>
 
       <div class="modal-actions">
-        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()" style="display:none;">Cancel</button>
-        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()" style="display:none;">Save</button>
+        <button class="modal-btn" id="profileCancelBtn" onclick="cancelProfileEdit()"
+          style="display:none;">Cancel</button>
+        <button class="modal-btn primary" id="profileSaveBtn" onclick="saveProfileEdits()"
+          style="display:none;">Save</button>
         <button class="modal-btn primary" id="profileOkBtn" onclick="closeProfileModal()">OK</button>
       </div>
     </div>
   </div>
 
 </body>
+
+</html>
+</body>
+
 </html>

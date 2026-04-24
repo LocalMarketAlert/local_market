@@ -85,8 +85,60 @@ class AdminController extends Controller
     public function approvePrice($id)
     {
         $price = Price::findOrFail($id);
+
+        $lastApprovedPriceRecord = Price::where('commodity_id', $price->commodity_id)
+            ->where('status', 'approved')
+            ->orderBy('date', 'desc')
+            ->first();
+        
+        $lastApprovedPrice = $lastApprovedPriceRecord ? $lastApprovedPriceRecord->price : null;
+
         $price->status = 'approved';
         $price->save();
+
+        $commodity = $price->commodity;
+
+        $isSignificantIncrease = false;
+        $isSignificantDecrease = false;
+
+        // Condition 1: Price goes above the defined max_price
+        if ($commodity->max_price !== null) {
+            if ($price->price > $commodity->max_price) {
+                $isSignificantIncrease = true;
+            }
+        }
+
+        // Condition 2: Price drops below the defined min_price
+        if ($commodity->min_price !== null) {
+            if ($price->price < $commodity->min_price) {
+                $isSignificantDecrease = true;
+            }
+        }
+
+        if ($isSignificantIncrease || $isSignificantDecrease) {
+            $type = $isSignificantIncrease ? 'increase' : 'decrease';
+            
+            if ($isSignificantIncrease) {
+                $message = "The price of {$commodity->commodity_name} has increased to {$price->price}";
+            } else {
+                $message = "The price of {$commodity->commodity_name} has decreased to {$price->price}";
+            }
+
+            $notification = \App\Models\PriceNotification::create([
+                'commodity_id' => $commodity->commodity_id,
+                'old_price' => $lastApprovedPrice ?? 0,
+                'new_price' => $price->price,
+                'message' => $message,
+                'type' => $type
+            ]);
+
+            $favorites = \App\Models\Favorite::with('user')->where('commodity_id', $commodity->commodity_id)->get();
+            foreach ($favorites as $favorite) {
+                if ($favorite->user) {
+                    $favorite->user->notify(new \App\Notifications\SignificantPriceChange($notification));
+                }
+            }
+        }
         
         // Notify user about price alert? 
         $alerts = \App\Models\PriceAlert::with('user')

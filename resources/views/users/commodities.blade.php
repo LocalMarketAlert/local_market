@@ -50,12 +50,14 @@
             </div>
 
             <div class="user-links">
-               <div class="user-link" id="myProfileBtn" onclick="openGlobalProfileModal()">
+              @if(Auth::user()->type === 'vendor')
+               <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
                  <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
                    <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 </div>
                 <span>My Profile</span>
               </div>
+              @endif
               <div class="user-link" onclick="toggleDarkMode()">
                  <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
