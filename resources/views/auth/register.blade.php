@@ -94,10 +94,14 @@
             @endif
             @csrf
 
-            <div class="signup-as" style="display:none;">
+            <div class="signup-as" style="display:;">
               Sign up as:<br />
               <label>
-                <input type="radio" name="type" value="vendor" checked />
+              <input type="radio" name="type" value="user" checked />
+                User
+              </label>
+              <label>
+                <input type="radio" name="type" value="vendor"  />
                 Vendor
               </label>
             </div>
