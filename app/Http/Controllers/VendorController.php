@@ -9,7 +9,10 @@ class VendorController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::where('type', 'vendor');
+        $query = User::where('type', 'vendor')
+            ->with(['prices' => function($q) {
+                $q->where('status', 'approved')->with(['commodity.category', 'market']);
+            }]);
         
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;

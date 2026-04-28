@@ -317,10 +317,14 @@
 
                                 <div class="price-badge-range">
                                     <div style="text-align:center;">
-                                        <span class="insight-label">{{ $priceId->market->market_name }}</span>
-                                        <span
-                                            style="font-size:24px; font-weight:900; color:#e74c3c;">{{ $priceId->price }}
-                                            <small style="font-size:14px;">EGP</small></span>
+                                        @if($priceId)
+                                            <span class="insight-label">{{ $priceId->market->market_name ?? 'N/A' }}</span>
+                                            <span style="font-size:24px; font-weight:900; color:#e74c3c;">{{ $priceId->price }}
+                                                <small style="font-size:14px;">EGP</small></span>
+                                        @else
+                                            <span class="insight-label">Price Info</span>
+                                            <span style="font-size:24px; font-weight:900; color:#e74c3c;">N/A</span>
+                                        @endif
                                     </div>
                                 </div>
 
@@ -414,8 +418,14 @@
                                     <div style="margin-bottom:20px; background:#f8fafc; padding:15px; border-radius:16px;"
                                         class="dark-card">
                                         <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-                                            <span
-                                                style="font-weight:700; font-size:14px; color:#1e293b;">{{ $review->user->name }}</span>
+                                            <div>
+                                                <span style="font-weight:700; font-size:14px; color:#1e293b;">{{ $review->user->name }}</span>
+                                                @if($review->price && $review->price->market)
+                                                    <span style="font-size:11px; color:#94a3b8; margin-left:8px;">• for {{ $review->price->market->market_name }}</span>
+                                                @else
+                                                    <span style="font-size:11px; color:#94a3b8; margin-left:8px;">• general</span>
+                                                @endif
+                                            </div>
                                             <div style="color:#f1c40f; font-size:12px;">
                                                 @for($i = 1; $i <= 5; $i++)
                                                     {{ $i <= $review->rating ? '★' : '☆' }}
@@ -434,6 +444,15 @@
 
                             @auth
                                 <form id="reviewForm" onsubmit="handleReviewSubmit(event)" style="margin-top:20px;">
+                                    <select id="reviewPriceId" style="width:100%; padding:12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:10px;">
+                                        <option value="">General Product Review</option>
+                                        @foreach($marketComparison as $offer)
+                                            <option value="{{ $offer->price_id }}" {{ (isset($priceId) && $priceId && $priceId->price_id == $offer->price_id) ? 'selected' : '' }}>
+                                                Review for: {{ $offer->market->market_name }} ({{ $offer->price }} EGP)
+                                            </option>
+                                        @endforeach
+                                    </select>
+
                                     <select id="reviewRating"
                                         style="width:100%; padding:12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:10px;"
                                         required>
@@ -464,6 +483,7 @@
             e.preventDefault();
             const rating = document.getElementById('reviewRating').value;
             const comment = document.getElementById('reviewComment').value;
+            const price_id = document.getElementById('reviewPriceId').value;
             const btn = document.getElementById('reviewSubmitBtn');
             const originalText = btn.innerText;
 
@@ -478,7 +498,7 @@
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'Accept': 'application/json'
                     },
-                    body: JSON.stringify({ rating, comment })
+                    body: JSON.stringify({ rating, comment, price_id })
                 });
 
                 const result = await response.json();

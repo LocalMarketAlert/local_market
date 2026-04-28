@@ -763,6 +763,7 @@
                             <a href="{{ route('products', ['edit_id' => $product->commodity_id, 'price_id' => $price->price_id] + request()->all()) }}" class="action-btn-spa edit">Edit</a>                 <form action="{{ route('products.destroy', $product->commodity_id) }}" method="POST" style="flex:1;" onsubmit="return confirm('Delete this product?')">
                             @csrf
                             @method('DELETE')
+                            <input type="hidden" name="price_id" value="{{ $price->price_id }}">
                             <button type="submit" class="action-btn-spa delete">Delete</button>
                         </form>
                     </div>
@@ -821,6 +822,16 @@
           @csrf
           @if($editProduct) @method('PUT') @endif
 
+          @if ($errors->any())
+              <div style="background:#fdedec; color:#c0392b; padding:10px; border-radius:8px; margin-bottom:15px; font-size:14px;">
+                  <ul style="margin:0; padding-left:20px;">
+                      @foreach ($errors->all() as $error)
+                          <li>{{ $error }}</li>
+                      @endforeach
+                  </ul>
+              </div>
+          @endif
+
           <div class="form-grid-premium">
             <div class="form-group" style="position:relative;">
               <input type="hidden" name="price_id" value="{{ $editPrice?->price_id ?? '' }}">
@@ -850,8 +861,8 @@
 
             <div class="form-group" style="position:relative;">
                 <label class="form-label">Category</label>
-                <input type="text" id="categoryNameDisplay" class="input premium-input custom-datalist-input" readonly placeholder="Select Category" value="{{ $categories->where('category_id', old('category', $editProduct?->category_id ?? ''))->first()?->category_name ?? '' }}" style="cursor:pointer;">
-                <input type="hidden" name="category" id="categoryIdInput" value="{{ old('category', $editProduct?->category_id ?? '') }}" required>
+                <input type="text" id="categoryNameDisplay" class="input premium-input custom-datalist-input" readonly placeholder="Select Category" value="{{ $categories->where('category_id', old('category', $editProduct?->category_id ?? ''))->first()?->category_name ?? '' }}" style="cursor:pointer;" required>
+                <input type="hidden" name="category" id="categoryIdInput" value="{{ old('category', $editProduct?->category_id ?? '') }}">
                 <ul class="custom-datalist" id="categoriesListCustom">
                     @foreach($categories as $category)
                         <li onmousedown="document.getElementById('categoryNameDisplay').value='{{ $category->category_name }}'; document.getElementById('categoryIdInput').value='{{ $category->category_id }}';">{{ $category->category_name }}</li>

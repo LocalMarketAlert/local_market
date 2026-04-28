@@ -49,14 +49,29 @@ class DashboardController extends Controller
         }
 
         // Recent Products
-        $recentProducts = Commodity::with(['category', 'prices.market'])
-            ->when($isVendor, function ($q) use ($userId) {
-                return $q->whereHas('prices', function ($subQ) use ($userId) {
-                    $subQ->where('user_id', $userId); });
-            })
-            ->latest() // Order by created_at desc
-            ->take(6)
-            ->get();
+        $recentProducts = Commodity::with([
+            'category',
+            'prices' => function ($q) use ($isVendor, $userId) {
+                if (!$isVendor) {
+                    $q->where('status', 'approved');
+                } else {
+                    $q->where('user_id', $userId);
+                }
+                $q->with('market');
+            }
+        ])
+        ->when($isVendor, function ($q) use ($userId) {
+            return $q->whereHas('prices', function ($subQ) use ($userId) {
+                $subQ->where('user_id', $userId);
+            });
+        }, function ($q) {
+            return $q->whereHas('prices', function ($subQ) {
+                $subQ->where('status', 'approved');
+            });
+        })
+        ->latest() // Order by created_at desc
+        ->take(6)
+        ->get();
 
         // Transform recent products for easier view consumption (similar to ProductController)
         $recentProducts->transform(function ($product) use ($userId) {

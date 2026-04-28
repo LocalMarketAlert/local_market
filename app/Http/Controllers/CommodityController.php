@@ -14,7 +14,14 @@ class CommodityController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $query = Commodity::with(['category', 'prices.market']);
+        $query = Commodity::with([
+            'category', 
+            'prices' => function($q) {
+                $q->where('status', 'approved')->with('market');
+            }
+        ])->whereHas('prices', function($q) {
+            $q->where('status', 'approved');
+        });
 
         if ($request->has('category') && $request->category != 'all') {
              $categoryId = $request->category;

@@ -242,7 +242,7 @@ class ProductController extends Controller
         $isVendor = $user && $user->type === 'vendor';
 
         // Load commodity with prices (filtered by model logic) and other relations
-        $product = Commodity::with(['category', 'prices.market', 'prices.user', 'reviews.user'])->findOrFail($id);
+        $product = Commodity::with(['category', 'prices.market', 'prices.user', 'reviews.user', 'reviews.price.market'])->findOrFail($id);
 
         if ($isVendor) {
             // Check if vendor has access to this product (if they have at least one price entry or it's approved)
@@ -252,13 +252,21 @@ class ProductController extends Controller
             }
         }
 
-        $priceId = $request->query('price_id');
-        $priceId = Price::findOrFail($priceId);
-        if ($priceId) {
-            $latestPrice = $product->prices->where('price_id', $priceId)->first() ?? $product->prices->sortByDesc('date')->first();
-        } else {
+        $priceIdParam = $request->query('price_id');
+        $latestPrice = null;
+
+        if ($priceIdParam && is_numeric($priceIdParam)) {
+            $selectedPrice = Price::find($priceIdParam);
+            if ($selectedPrice) {
+                $latestPrice = $product->prices->where('price_id', $selectedPrice->price_id)->first();
+            }
+        }
+
+        if (!$latestPrice) {
             $latestPrice = $product->prices->sortByDesc('date')->first();
         }
+
+        $priceId = $latestPrice;
 
         // Flatten attributes for view compatibility
         $product->price_amount = $latestPrice ? $latestPrice->price : 'N/A';
@@ -310,6 +318,14 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate([
+            'productName' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'productPrice' => 'required|numeric|min:0',
+            'category' => 'required|exists:categories,category_id',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ]);
+
         try {
             if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor' && !\Illuminate\Support\Facades\Auth::user()->is_active) {
                 if ($request->wantsJson()) {
@@ -317,14 +333,6 @@ class ProductController extends Controller
                 }
                 return redirect()->back()->with('error', 'Your account is inactive. You cannot add products.');
             }
-
-            $request->validate([
-                'productName' => 'required|string|max:255',
-                'location' => 'required|string|max:255',
-                'productPrice' => 'required|numeric|min:0',
-                'category' => 'required|exists:categories,category_id',
-                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
-            ]);
 
             $imagePath = null;
             if ($request->hasFile('image')) {
@@ -408,12 +416,21 @@ class ProductController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
             }
-            return redirect()->back()->with('error', 'Error adding product.');
+            \Illuminate\Support\Facades\Log::error("Store error: " . $e->getMessage());
+            return redirect()->back()->with('error', 'Error adding product: ' . $e->getMessage());
         }
     }
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'productName' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'productPrice' => 'required|numeric|min:0',
+            'category' => 'required|exists:categories,category_id',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ]);
+
         try {
             if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor' && !\Illuminate\Support\Facades\Auth::user()->is_active) {
                 if ($request->wantsJson()) {
@@ -531,6 +548,7 @@ class ProductController extends Controller
 
     public function destroy($id, Request $request) // Request needed for wantsJson check
     {
+        \Illuminate\Support\Facades\Log::info('Destroy called with id: ' . $id . ', price_id: ' . $request->price_id . ' | All: ' . json_encode($request->all()));
         try {
             if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor' && !\Illuminate\Support\Facades\Auth::user()->is_active) {
                 if ($request->wantsJson()) {
@@ -542,13 +560,23 @@ class ProductController extends Controller
             $commodity = Commodity::findOrFail($id);
 
             if (\Illuminate\Support\Facades\Auth::user()->type === 'vendor') {
-                if (!$commodity->prices()->where('user_id', \Illuminate\Support\Facades\Auth::id())->exists()) {
+                if (!$request->filled('price_id')) {
                     if ($request->wantsJson()) {
-                        return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+                        return response()->json(['success' => false, 'message' => 'Price ID is required to delete. Please refresh the page.'], 400);
                     }
-                    abort(403, 'Unauthorized action.');
+                    return redirect()->back()->with('error', 'Price ID is required. Please refresh your page to ensure you have the latest version, then try again.');
                 }
-                $commodity->prices()->where('user_id', \Illuminate\Support\Facades\Auth::id())->delete();
+
+                $price = $commodity->prices()->where('user_id', \Illuminate\Support\Facades\Auth::id())->where('price_id', $request->price_id)->first();
+
+                if (!$price) {
+                    if ($request->wantsJson()) {
+                        return response()->json(['success' => false, 'message' => 'Unauthorized action or price not found.'], 403);
+                    }
+                    abort(403, 'Unauthorized action or price not found.');
+                }
+                
+                $price->delete();
             } else {
                 $commodity->delete();
             }

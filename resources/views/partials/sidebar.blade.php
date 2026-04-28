@@ -19,7 +19,7 @@
       <span>Products</span>
     </div>
     @if(auth()->user()->type !== 'vendor')
-    <div class="menu-item {{ request()->routeIs('product-offers.*') ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index') }}'">
+    <div class="menu-item {{ request()->routeIs('product-offers.index') ? 'active' : '' }}" onclick="window.location.href='{{ route('product-offers.index') }}'">
       <div class="icon-box">
           <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
       </div>

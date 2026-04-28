@@ -9,7 +9,7 @@ class Review extends Model
     protected $fillable = [
         'user_id',
         'commodity_id',
-        'reviewer_name',
+        'price_id',
         'rating',
         'comment'
     ];
@@ -22,5 +22,10 @@ class Review extends Model
     public function commodity()
     {
         return $this->belongsTo(Commodity::class, 'commodity_id', 'commodity_id');
+    }
+
+    public function price()
+    {
+        return $this->belongsTo(Price::class, 'price_id', 'price_id');
     }
 }

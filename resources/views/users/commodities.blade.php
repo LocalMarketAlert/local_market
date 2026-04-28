@@ -104,8 +104,8 @@
                     Range: {{ $item->min_price }} EGP - {{ $item->max_price }} EGP
                 </div>
 
-                <button class="add-cart-btn" onclick="window.location.href='{{ route('products', ['search' => $item->commodity_name, 'min_price' => $item->min_price, 'max_price' => $item->max_price]) }}'" style="width:100%; background:#c0392b; color:white; border:none; padding:10px; border-radius:5px; cursor:pointer; font-weight:bold;">
-                    View Offers
+                <button class="add-cart-btn" onclick="window.location.href='{{ route('products.show', $item->commodity_id) }}'" style="width:100%; background:#c0392b; color:white; border:none; padding:10px; border-radius:5px; cursor:pointer; font-weight:bold;">
+                    Product Details
                 </button>
               </div>
             </div>

@@ -18,15 +18,18 @@ class ReviewController extends Controller
             $validated = $request->validate([
                 'rating' => 'required|integer|min:1|max:5',
                 'comment' => 'nullable|string|max:1000',
+                'price_id' => 'nullable|exists:prices,price_id'
             ]);
+            
+            $priceId = $request->input('price_id');
 
             $review = Review::updateOrCreate(
                 [
                     'user_id' => Auth::id(),
                     'commodity_id' => $id,
+                    'price_id' => $priceId,
                 ],
                 [
-                    'reviewer_name' => Auth::user()->name,
                     'rating' => $request->rating,
                     'comment' => $request->comment,
                 ]
