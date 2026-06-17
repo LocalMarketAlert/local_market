@@ -94,6 +94,23 @@ class PriceController extends Controller
                 }
             }
 
+            try {
+                $payload = [
+                    'item_id' => $commodity->commodity_id,
+                    'item_name' => $commodity->commodity_name,
+                    'price' => $request->price
+                ];
+
+                // 1. Send data to the AI Agent Workflow
+                \Illuminate\Support\Facades\Http::post('http://localhost:5678/webhook-test/e6f4df70-aed1-4785-b2f2-63f25f3bc9e7', $payload);
+
+                // 2. Send data to the Favorites/Email Alerts Workflow
+                \Illuminate\Support\Facades\Http::post(env('N8N_PRICE_ALERT_WEBHOOK'), $payload);
+
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Automation Webhook failed: ' . $e->getMessage());
+            }
+
             $msg = $status === 'approved'
                 ? 'Price updated successfully!'
                 : 'Price submitted and is pending admin approval.';

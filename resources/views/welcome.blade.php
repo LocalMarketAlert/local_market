@@ -52,19 +52,13 @@
           </div>
 
           <div class="live-prices" aria-label="Market snapshot">
-            <div class="live-pill">
-              <span class="lp-dot" aria-hidden="true"></span>
-              Tomatoes <span class="lp-price" id="priceTomato">—</span>
-            </div>
-            <div class="live-pill">
-              <span class="lp-dot" aria-hidden="true"></span>
-              Rice 1kg <span class="lp-price" id="priceRice">—</span>
-            </div>
-            <div class="live-pill">
-              <span class="lp-dot" aria-hidden="true"></span>
-              Chicken <span class="lp-price" id="priceChicken">—</span>
-            </div>
-            <div class="live-note" id="snapshotNote">Averages are calculated from vendor offers in this browser.</div>
+            @foreach ($trendingProducts as $product)
+              <div class="live-pill">
+                <span class="lp-dot" aria-hidden="true"></span>
+                {{ $product->commodity_name }} <span class="lp-price">{{ $product->average_price }} EGP</span>
+              </div>
+            @endforeach
+            <div class="live-note" id="snapshotNote">Averages are calculated directly from verified database pricing.</div>
           </div>
 <div class="hero-trust">
             <div class="trust-item"><span class="dot"></span> Transparent vendor pricing</div>
@@ -220,15 +214,15 @@
           </div>
           <div class="about-stats">
             <div class="stat-card">
-              <div class="stat-number" id="statVendors">0</div>
+              <div class="stat-number" id="statVendors">{{ $vendorCount }}</div>
               <div class="stat-label">Vendors</div>
             </div>
             <div class="stat-card">
-              <div class="stat-number" id="statProducts">0</div>
+              <div class="stat-number" id="statProducts">{{ $productCount }}</div>
               <div class="stat-label">Products listed</div>
             </div>
             <div class="stat-card">
-              <div class="stat-number" id="statCategories">3</div>
+              <div class="stat-number" id="statCategories">{{ $categoryCount }}</div>
               <div class="stat-label">Categories</div>
             </div>
           </div>
@@ -484,88 +478,5 @@
 
   <script src="{{ asset('js/main.js') }}"></script>
 
-  <script>
-    (function(){
-      // Make the landing page reflect the REAL demo data (LocalStorage)
-      // so it looks believable (no random numbers / fake counters).
-
-      function safeParse(json, fallback){
-        try { return JSON.parse(json); } catch { return fallback; }
-      }
-
-      const products = safeParse(localStorage.getItem('products'), []);
-      const users = safeParse(localStorage.getItem('users'), []);
-
-      const productCount = Array.isArray(products) ? products.length : 0;
-      const vendorCount = Array.isArray(users)
-        ? users.filter(u => String(u?.role || '').toLowerCase() === 'vendor').length
-        : 0;
-
-      const statVendors = document.getElementById('statVendors');
-      const statProducts = document.getElementById('statProducts');
-      const statCategories = document.getElementById('statCategories');
-      if (statVendors) statVendors.textContent = String(vendorCount);
-      if (statProducts) statProducts.textContent = String(productCount);
-      if (statCategories) statCategories.textContent = '3';
-
-      // Helper: format price
-      function fmtEGP(n){
-        const num = Number(n);
-        if (!Number.isFinite(num)) return '—';
-        return num.toFixed(0) + ' EGP';
-      }
-
-      // Compute realistic averages from existing offers
-      function avgFor(nameIncludes){
-        const list = (Array.isArray(products) ? products : []).filter(p => {
-          const n = String(p?.name || '').toLowerCase();
-          return nameIncludes.some(k => n.includes(k));
-        });
-        const prices = list.map(p => Number(p?.price)).filter(Number.isFinite);
-        if (!prices.length) return null;
-        const avg = prices.reduce((a,c)=>a+c,0) / prices.length;
-        return Math.round(avg);
-      }
-
-      const tomatoAvg = avgFor(['tomato', 'tomatoes', 'طماطم']);
-      const riceAvg = avgFor(['rice', 'رز']);
-      const chickenAvg = avgFor(['chicken', 'دجاج', 'فراخ']);
-
-      function minFor(nameIncludes){
-        const list = (Array.isArray(products) ? products : []).filter(p => {
-          const n = String(p?.name || '').toLowerCase();
-          return nameIncludes.some(k => n.includes(k));
-        });
-        const prices = list.map(p => Number(p?.price)).filter(Number.isFinite);
-        if (!prices.length) return null;
-        return Math.round(Math.min(...prices));
-      }
-
-      const tomatoMin = minFor(['tomato', 'tomatoes', 'طماطم']);
-      const riceMin = minFor(['rice', 'رز']);
-
-      const priceTomato = document.getElementById('priceTomato');
-      const priceRice = document.getElementById('priceRice');
-      const priceChicken = document.getElementById('priceChicken');
-      if (priceTomato) priceTomato.textContent = fmtEGP(tomatoAvg);
-      if (priceRice) priceRice.textContent = fmtEGP(riceAvg);
-      if (priceChicken) priceChicken.textContent = fmtEGP(chickenAvg);
-
-      // Update SVG "best offers" if present
-      const svgOfferTomato = document.getElementById('svgOfferTomato');
-      const svgOfferRice = document.getElementById('svgOfferRice');
-      if (svgOfferTomato) svgOfferTomato.textContent = tomatoMin ? (`from ${fmtEGP(tomatoMin)}/kg`) : '—';
-      if (svgOfferRice) svgOfferRice.textContent = riceMin ? (`from ${fmtEGP(riceMin)}`) : '—';
-
-      const note = document.getElementById('snapshotNote');
-      if (note) {
-        if (productCount === 0) {
-          note.textContent = 'Add vendor products to see real averages here (Products page).';
-        } else {
-          note.textContent = 'Averages are calculated from your saved vendor offers in this browser.';
-        }
-      }
-    })();
-  </script>
 </body>
 </html>

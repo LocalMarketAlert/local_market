@@ -4,9 +4,28 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http; // ضفنا دي هنا عشان الريكويست
 
 Route::get('/', function () {
-    return view('welcome');
+    $trendingProducts = \App\Models\Commodity::whereHas('prices', function ($q) {
+        $q->where('status', 'approved');
+    })
+    ->with(['prices' => function ($q) {
+        $q->where('status', 'approved');
+    }])
+    ->take(3)
+    ->get()
+    ->map(function ($product) {
+        $avg = $product->prices->avg('price');
+        $product->average_price = (int) round($avg);
+        return $product;
+    });
+
+    $vendorCount = \App\Models\User::where('type', 'vendor')->count();
+    $productCount = \App\Models\Commodity::count();
+    $categoryCount = \App\Models\Category::count();
+
+    return view('welcome', compact('trendingProducts', 'vendorCount', 'productCount', 'categoryCount'));
 });
 
 
@@ -15,6 +34,15 @@ Route::middleware(['guest'])->group(function(){
     Route::get('/signup',[AuthController::class,'register'])->name('signup');
     Route::post('/save-user',[AuthController::class,'save'])->name('addUSER');
     
+    // Registration OTP Verification
+    Route::get('/verify-otp', function () {
+        return view('auth.verify-otp');
+    })->name('otp.verify.view');
+    Route::post('/verify-otp', [AuthController::class, 'verifyRegistrationOtp'])->name('otp.verify.submit');
+
+    // Forgot Password OTP flow
+    Route::post('/forgot-password/send-otp', [AuthController::class, 'sendResetOtp'])->name('password.otp.send');
+    Route::post('/forgot-password/reset', [AuthController::class, 'resetPassword'])->name('password.otp.reset');
     
     Route::get('/login',[AuthController::class,'login'])->name('login');
     Route::post('/login_user',[AuthController::class,'login_user'])->name('login.user');
@@ -60,3 +88,14 @@ Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, '
 
 Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->middleware('auth')->name('notifications.index');
 Route::delete('/notifications/{id}', [App\Http\Controllers\NotificationController::class, 'destroy'])->middleware('auth')->name('notifications.destroy');
+
+
+// --- كود تجربة الربط مع n8n ---
+Route::get('/test-n8n', function () {
+    $response = Http::post('http://localhost:5678/webhook-test/b8ae1017-d1c2-4979-ad26-f0450364dac9', [
+        'product_name' => 'بطيخ',
+        'pending_reason' => 'new_product' 
+    ]);
+
+    return "تم إرسال الطلب إلى n8n بنجاح! روح بص على المسار دلوقتي.";
+});

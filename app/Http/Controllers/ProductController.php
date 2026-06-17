@@ -7,6 +7,7 @@ use App\Models\Commodity;
 use App\Models\Price;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class ProductController extends Controller
 {
@@ -395,6 +396,17 @@ class ProductController extends Controller
                 ]);
             }
 
+            try {
+                Http::post('http://localhost:5678/webhook/b8ae1017-d1c2-4979-ad26-f0450364dac9', [
+                    'product_name' => $commodity->commodity_name,
+                    'pending_reason' => 'new_product',
+                    'action_type' => 'إضافة منتج جديد',
+                    'price' => $request->productPrice,
+                ]);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error($e->getMessage());
+            }
+
             $msg = $status === 'approved'
                 ? 'Product added successfully!'
                 : 'Product added successfully! Price is pending admin approval.';
@@ -409,6 +421,10 @@ class ProductController extends Controller
                 $commodity->category_name = $commodity->category->category_name ?? '';
 
                 return response()->json(['success' => true, 'product' => $commodity, 'message' => $msg]);
+            }
+
+            if ($request->has('redirect_to')) {
+                return redirect($request->input('redirect_to'))->with('success', $msg);
             }
 
             return redirect()->back()->with('success', $msg);
@@ -521,6 +537,24 @@ class ProductController extends Controller
                 }
             }
 
+            try {
+                $payload = [
+                    'item_id' => $commodity->commodity_id,
+                    'product_name' => $commodity->commodity_name,
+                    'price' => $request->productPrice,
+                    'action_type' => 'تعديل سعر المنتج'
+                ];
+
+                // 1. Send data to the AI Agent Workflow
+                \Illuminate\Support\Facades\Http::post('http://localhost:5678/webhook/b8ae1017-d1c2-4979-ad26-f0450364dac9', $payload);
+
+                // 2. Send data to the Favorites/Email Alerts Workflow
+                \Illuminate\Support\Facades\Http::post(env('N8N_PRICE_ALERT_WEBHOOK'), $payload);
+
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Automation Webhook failed: ' . $e->getMessage());
+            }
+
             $msg = $status === 'approved'
                 ? 'Product updated successfully!'
                 : 'Product updated! Price is pending admin approval.';
@@ -535,6 +569,10 @@ class ProductController extends Controller
                 $commodity->category_name = $commodity->category->category_name ?? '';
 
                 return response()->json(['success' => true, 'product' => $commodity, 'message' => $msg]);
+            }
+
+            if ($request->has('redirect_to')) {
+                return redirect($request->input('redirect_to'))->with('success', $msg);
             }
 
             return redirect()->back()->with('success', $msg);

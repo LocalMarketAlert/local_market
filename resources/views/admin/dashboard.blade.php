@@ -106,54 +106,102 @@
             </div>
           </div>
 
-          <div class="user-card">
-            <div class="user-header">
-              <div class="user-info">
-                @if(Auth::user()->avatar)
-                  <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar admin-avatar" id="adminAvatar"
-                    style="object-fit:cover;">
-                @else
-                  <div class="avatar admin-avatar" id="adminAvatar">{{ substr(Auth::user()->name ?? 'A', 0, 1) }}</div>
-                @endif
-                <div class="user-text">
-                  <div class="name" id="adminName">{{ Auth::user()->name }}</div>
-                  <div class="email" id="adminEmail">{{ Auth::user()->email }}</div>
-                </div>
-              </div>
-              <div class="arrow"></div>
-            </div>
+          <div style="display: flex; align-items: flex-start; gap: 20px;">
+              <div class="notification-wrapper" style="position: relative; display: flex; align-items: center; margin-top: 8px;">
+                  <button onclick="toggleNotifications(event)" style="background: white; border: none; padding: 10px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; transition: 0.2s;">
+                      <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: none; stroke: #2c3e50; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;">
+                          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                      </svg>
+                      @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
+                          <span style="position: absolute; top: -2px; right: -2px; background: #e74c3c; color: white; border-radius: 50%; font-size: 11px; font-weight: bold; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(231,76,60,0.3);">
+                              {{ auth()->user()->unreadNotifications->count() }}
+                          </span>
+                      @endif
+                  </button>
 
-            <div class="user-links">
-              @if(Auth::user()->type === 'vendor')
-              <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
-                <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px; background:none;">
-                  <svg class="icon" viewBox="0 0 24 24">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </div>
-                <span>My Profile</span>
+                  <div id="notifDropdown" style="display: none; position: absolute; top: 60px; right: 0; width: 360px; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; overflow: hidden; border: 1px solid #f1f2f6;">
+                      <div style="padding: 15px 20px; background: #f8f9fa; border-bottom: 1px solid #f1f2f6; font-weight: 700; color: #2c3e50; display: flex; justify-content: space-between; align-items: center;">
+                          <span>AI Market Alerts</span>
+                          @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
+                              <span style="font-size: 11px; background: #e74c3c; color: white; padding: 3px 8px; border-radius: 10px; font-weight: 600;">{{ auth()->user()->unreadNotifications->count() }} New</span>
+                          @endif
+                      </div>
+                      <div style="max-height: 350px; overflow-y: auto;">
+                          @if(auth()->check())
+                              @forelse(auth()->user()->unreadNotifications->take(5) as $notification)
+                                  <div style="padding: 16px 20px; border-bottom: 1px solid #f1f2f6; transition: background 0.2s;">
+                                      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                                          <strong style="color: #2c3e50; font-size: 14px;">{{ $notification->data['title'] ?? 'AI Pricing Alert' }}</strong>
+                                          <span style="font-size: 11px; color: #95a5a6; white-space: nowrap; margin-left: 10px;">{{ $notification->created_at->diffForHumans() }}</span>
+                                      </div>
+                                      <div style="font-size: 13px; color: #34495e; margin-bottom: 8px;">
+                                          Product: <strong style="color: #2c3e50;">{{ $notification->data['product_name'] ?? 'Unknown' }}</strong>
+                                      </div>
+                                      <div style="font-size: 13px; color: #2980b9; background: #ebf5fb; padding: 10px 12px; border-radius: 8px; border-left: 3px solid #3498db; line-height: 1.5; font-weight: 500;">
+                                          {{ $notification->data['ai_data'] ?? '' }}
+                                      </div>
+                                  </div>
+                              @empty
+                                  <div style="padding: 30px 20px; text-align: center; color: #95a5a6; font-size: 14px;">
+                                      <div style="font-size: 28px; margin-bottom: 10px;">🔕</div>
+                                      No new AI suggestions
+                                  </div>
+                              @endforelse
+                          @endif
+                      </div>
+                  </div>
               </div>
-              @endif
-              <div class="user-link" onclick="toggleDarkMode()">
-                <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
-                  <svg class="icon" viewBox="0 0 24 24">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                  </svg>
+
+              <div class="user-card">
+                <div class="user-header">
+                  <div class="user-info">
+                    @if(Auth::user()->avatar)
+                      <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar admin-avatar" id="adminAvatar"
+                        style="object-fit:cover;">
+                    @else
+                      <div class="avatar admin-avatar" id="adminAvatar">{{ substr(Auth::user()->name ?? 'A', 0, 1) }}</div>
+                    @endif
+                    <div class="user-text">
+                      <div class="name" id="adminName">{{ Auth::user()->name }}</div>
+                      <div class="email" id="adminEmail">{{ Auth::user()->email }}</div>
+                    </div>
+                  </div>
+                  <div class="arrow"></div>
                 </div>
-                <span>Dark Mode</span>
-              </div>
-              <div class="user-link" id="adminLogoutBtn" onclick="document.getElementById('logoutForm').submit()">
-                <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
-                  <svg class="icon" viewBox="0 0 24 24">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                  </svg>
+
+                <div class="user-links">
+                  @if(Auth::user()->type === 'vendor')
+                  <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
+                    <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px; background:none;">
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    </div>
+                    <span>My Profile</span>
+                  </div>
+                  @endif
+                  <div class="user-link" onclick="toggleDarkMode()">
+                    <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                      </svg>
+                    </div>
+                    <span>Dark Mode</span>
+                  </div>
+                  <div class="user-link" id="adminLogoutBtn" onclick="document.getElementById('logoutForm').submit()">
+                    <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                      </svg>
+                    </div>
+                    <span>Logout</span>
+                  </div>
                 </div>
-                <span>Logout</span>
               </div>
-            </div>
           </div>
         </div>
 
@@ -563,6 +611,19 @@
         }
       } catch (e) { console.error(e); }
     }
+
+    function toggleNotifications(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('notifDropdown');
+        dropdown.style.display = dropdown.style.display === 'none' || dropdown.style.display === '' ? 'block' : 'none';
+    }
+
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('notifDropdown');
+        if (dropdown && !event.target.closest('.notification-wrapper')) {
+            dropdown.style.display = 'none';
+        }
+    });
   </script>
   @include('partials.profile-modal')
 </body>

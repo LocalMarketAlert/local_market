@@ -805,7 +805,7 @@
     <div class="modal premium-modal">
       <div class="modal-header">
         <div class="modal-title">{{ request('edit_id') ? 'Edit Product' : 'Add Product' }}</div>
-        <label for="addProductToggle" class="modal-close" style="cursor:pointer;" title="Close">
+        <label class="modal-close" style="cursor:pointer;" title="Close" onclick="closeAddProductModal(event)">
             <svg class="icon" viewBox="0 0 24 24" style="width:18px; height:18px;" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -821,6 +821,7 @@
         <form id="addProductForm" action="{{ $actionUrl }}" method="POST" enctype="multipart/form-data">
           @csrf
           @if($editProduct) @method('PUT') @endif
+          <input type="hidden" name="redirect_to" value="{{ route('products', request()->except(['add_product', 'edit_id', 'price_id'])) }}">
 
           @if ($errors->any())
               <div style="background:#fdedec; color:#c0392b; padding:10px; border-radius:8px; margin-bottom:15px; font-size:14px;">
@@ -888,7 +889,7 @@
           </div>
 
           <div class="modal-actions premium-actions">
-            <a href="{{ route('products', request()->except(['edit_id'])) }}" class="modal-btn cancel-btn">Cancel</a>
+            <a href="{{ route('products', request()->except(['add_product', 'edit_id', 'price_id'])) }}" class="modal-btn cancel-btn" onclick="closeAddProductModal(event)">Cancel</a>
             <button type="submit" class="modal-btn submit-btn">Save Product</button>
           </div>
         </form>
@@ -979,6 +980,21 @@
 
   <script src="{{ asset('js/main.js') }}"></script>
   <script>
+      function closeAddProductModal(event) {
+          if (event) {
+              event.preventDefault();
+          }
+          const toggle = document.getElementById('addProductToggle');
+          if (toggle) {
+              toggle.checked = false;
+          }
+          const url = new URL(window.location.href);
+          url.searchParams.delete('add_product');
+          url.searchParams.delete('edit_id');
+          url.searchParams.delete('price_id');
+          window.history.pushState({}, '', url.pathname + url.search);
+      }
+
       async function toggleFavorite(commodityId, btn) {
           try {
               const response = await fetch("{{ route('favorites.toggle') }}", {

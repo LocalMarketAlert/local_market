@@ -1,12 +1,15 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -14,6 +17,7 @@ class AuthController extends Controller
     {
         return view('auth.register');
     }
+
     function login()
     {
         return view('auth.login');
@@ -51,26 +55,168 @@ class AuthController extends Controller
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
                 'phone' => 'required|string|unique:users',
-                'password' => 'required|string|min:6|confirmed',
+                'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             ],
             [
                 'email.unique' => 'This account already exists.',
             ]
         );
 
-
         $user = User::create([
             'name' => $validate['name'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
             'type' => $request->input('type'),
-            'phone' => $request->phone
+            'phone' => $request->phone,
+            'is_active' => false
         ]);
 
+        // Generate 6-digit OTP
+        $otpCode = sprintf('%06d', random_int(100000, 999999));
 
-        auth()->login($user);
-        return redirect('/dashboard');
+        // Store registration OTP
+        DB::table('otps')->insert([
+            'email' => $validate['email'],
+            'code' => $otpCode,
+            'type' => 'registration',
+            'created_at' => now()
+        ]);
 
+        // Send registration OTP via email
+        try {
+            Mail::raw("Your verification code is: $otpCode", function ($message) use ($validate) {
+                $message->to($validate['email'])->subject('Verify your registration');
+            });
+        } catch (\Exception $e) {
+            Log::error('Failed to send registration OTP email: ' . $e->getMessage());
+        }
+
+        // Return a response or JSON so frontend/tester can proceed
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'OTP sent successfully',
+                'email' => $validate['email']
+            ]);
+        }
+
+        return redirect()->route('otp.verify.view', ['email' => $validate['email']])->with('success', 'Please verify your email.');
+    }
+
+    public function verifyRegistrationOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6',
+        ]);
+
+        $otpRecord = DB::table('otps')
+            ->where('email', $request->email)
+            ->where('code', $request->otp)
+            ->where('type', 'registration')
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->first();
+
+        if ($otpRecord) {
+            $user = User::where('email', $request->email)->first();
+            if ($user) {
+                $user->update(['is_active' => true]);
+                
+                DB::table('otps')
+                    ->where('id', $otpRecord->id)
+                    ->delete();
+
+                Auth::login($user);
+                
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => true, 'message' => 'Account verified successfully.']);
+                }
+
+                return redirect('/dashboard')->with('success', 'Account activated successfully!');
+            }
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => false, 'message' => 'The provided OTP is invalid or has expired.'], 422);
+        }
+
+        return back()->withErrors(['otp' => 'The provided OTP is invalid or has expired.']);
+    }
+
+    public function sendResetOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        // Delete any existing reset OTPs for this email
+        DB::table('otps')
+            ->where('email', $request->email)
+            ->where('type', 'reset')
+            ->delete();
+
+        // Generate 6-digit OTP
+        $otpCode = sprintf('%06d', random_int(100000, 999999));
+
+        DB::table('otps')->insert([
+            'email' => $request->email,
+            'code' => $otpCode,
+            'type' => 'reset',
+            'created_at' => now()
+        ]);
+
+        try {
+            Mail::raw("Your password reset code is: $otpCode", function ($message) use ($request) {
+                $message->to($request->email)->subject('Password Reset OTP');
+            });
+        } catch (\Exception $e) {
+            Log::error('Failed to send password reset OTP email: ' . $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Password reset OTP sent.']);
+        }
+
+        return back()->with('success', 'Password reset OTP sent.');
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'otp' => 'required|string|size:6',
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
+
+        $otpRecord = DB::table('otps')
+            ->where('email', $request->email)
+            ->where('code', $request->otp)
+            ->where('type', 'reset')
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->first();
+
+        if ($otpRecord) {
+            $user = User::where('email', $request->email)->first();
+            if ($user) {
+                $user->update(['password' => Hash::make($request->password)]);
+
+                DB::table('otps')
+                    ->where('id', $otpRecord->id)
+                    ->delete();
+
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => true, 'message' => 'Password reset successfully.']);
+                }
+
+                return redirect()->route('login')->with('success', 'Password reset successfully. Please login.');
+            }
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => false, 'message' => 'The provided OTP is invalid or has expired.'], 422);
+        }
+
+        return back()->withErrors(['otp' => 'The provided OTP is invalid or has expired.']);
     }
 
     function logout(Request $request)
@@ -79,8 +225,5 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/');
-
     }
-
 }
-
