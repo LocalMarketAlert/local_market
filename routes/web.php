@@ -41,6 +41,7 @@ Route::middleware(['guest'])->group(function(){
     Route::post('/verify-otp', [AuthController::class, 'verifyRegistrationOtp'])->name('otp.verify.submit');
 
     // Forgot Password OTP flow
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/forgot-password/send-otp', [AuthController::class, 'sendResetOtp'])->name('password.otp.send');
     Route::post('/forgot-password/reset', [AuthController::class, 'resetPassword'])->name('password.otp.reset');
     

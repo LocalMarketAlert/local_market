@@ -7,6 +7,42 @@
   <title>Market Pro - Verify OTP</title>
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <script src="{{ asset('js/main.js') }}" defer></script>
+  <style>
+    .otp-container {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .otp-digit {
+      width: 50px;
+      height: 50px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid #e5e5e5;
+      background: #fafafa;
+      color: #2c3e50;
+      transition: all 0.3s ease;
+      margin-bottom: 0 !important;
+    }
+    .otp-digit:focus {
+      outline: none;
+      border-color: #e74c3c;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.1);
+    }
+    body.dark-mode .otp-digit {
+      background: var(--input-bg);
+      color: #ececec;
+      border-color: var(--border-color);
+    }
+    body.dark-mode .otp-digit:focus {
+      background: var(--card-bg);
+      border-color: #e74c3c;
+    }
+  </style>
 </head>
 
 <body class="signup-bg">
@@ -51,8 +87,16 @@
             <input type="hidden" name="email" value="{{ request('email', $email ?? '') }}" />
             
             <div style="margin-bottom: 18px;">
-              <label for="otp" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Verification Code (OTP)</label>
-              <input id="otp" name="otp" type="text" maxlength="6" placeholder="123456" required style="text-align: center; letter-spacing: 4px; font-size: 20px; font-weight: 700;" />
+              <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Verification Code (OTP)</label>
+              <div class="otp-container">
+                <input type="text" class="otp-digit" maxlength="1" required />
+                <input type="text" class="otp-digit" maxlength="1" required />
+                <input type="text" class="otp-digit" maxlength="1" required />
+                <input type="text" class="otp-digit" maxlength="1" required />
+                <input type="text" class="otp-digit" maxlength="1" required />
+                <input type="text" class="otp-digit" maxlength="1" required />
+              </div>
+              <input type="hidden" name="otp" id="combinedOtp" />
             </div>
 
             <button type="submit" class="btn">Verify & Activate</button>
@@ -67,5 +111,53 @@
     </div>
   </div>
 
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const digits = document.querySelectorAll('.otp-digit');
+      const hiddenOtp = document.getElementById('combinedOtp');
+      const form = document.querySelector('form');
+
+      digits.forEach((digit, idx) => {
+        // Only allow digit inputs
+        digit.addEventListener('input', function(e) {
+          digit.value = digit.value.replace(/[^0-9]/g, '');
+          
+          // Auto-focus next field
+          if (digit.value.length === 1 && idx < digits.length - 1) {
+            digits[idx + 1].focus();
+          }
+        });
+
+        // Focus previous field on backspace
+        digit.addEventListener('keydown', function(e) {
+          if (e.key === 'Backspace' && digit.value.length === 0 && idx > 0) {
+            digits[idx - 1].focus();
+          }
+        });
+        
+        // Clipboard copy-paste support
+        digit.addEventListener('paste', function(e) {
+          e.preventDefault();
+          const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '').substring(0, 6);
+          
+          for (let i = 0; i < pastedData.length && idx + i < digits.length; i++) {
+            digits[idx + i].value = pastedData[i];
+            if (idx + i < digits.length - 1) {
+              digits[idx + i + 1].focus();
+            }
+          }
+        });
+      });
+
+      // Merge inputs on form submit
+      form.addEventListener('submit', function(e) {
+        let otp = '';
+        digits.forEach(digit => {
+          otp += digit.value;
+        });
+        hiddenOtp.value = otp;
+      });
+    });
+  </script>
 </body>
 </html>

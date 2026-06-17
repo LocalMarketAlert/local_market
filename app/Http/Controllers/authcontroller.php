@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
+use App\Mail\OtpMail;
+
 
 class AuthController extends Controller
 {
@@ -84,10 +86,9 @@ class AuthController extends Controller
 
         // Send registration OTP via email
         try {
-            Mail::raw("Your verification code is: $otpCode", function ($message) use ($validate) {
-                $message->to($validate['email'])->subject('Verify your registration');
-            });
+            Mail::to($validate['email'])->send(new OtpMail($otpCode, 'Verification Code'));
         } catch (\Exception $e) {
+            dd('Mail Error: ' . $e->getMessage());
             Log::error('Failed to send registration OTP email: ' . $e->getMessage());
         }
 
@@ -166,10 +167,9 @@ class AuthController extends Controller
         ]);
 
         try {
-            Mail::raw("Your password reset code is: $otpCode", function ($message) use ($request) {
-                $message->to($request->email)->subject('Password Reset OTP');
-            });
+            Mail::to($request->email)->send(new OtpMail($otpCode, 'Password Reset'));
         } catch (\Exception $e) {
+            dd('Mail Error: ' . $e->getMessage());
             Log::error('Failed to send password reset OTP email: ' . $e->getMessage());
         }
 
@@ -217,6 +217,11 @@ class AuthController extends Controller
         }
 
         return back()->withErrors(['otp' => 'The provided OTP is invalid or has expired.']);
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
     }
 
     function logout(Request $request)
