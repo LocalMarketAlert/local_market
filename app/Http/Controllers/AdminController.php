@@ -162,4 +162,10 @@ class AdminController extends Controller
         $price->save();
         return response()->json(['success' => true]);
     }
+
+    public function markAlertsAsRead(Request $request)
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+        return response()->json(['success' => true]);
+    }
 }

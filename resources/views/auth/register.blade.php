@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Market Pro - Sign up</title>
+  <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <script src="{{ asset('js/main.js') }}" defer></script>
 </head>

@@ -177,7 +177,7 @@ class AuthController extends Controller
             return response()->json(['success' => true, 'message' => 'Password reset OTP sent.']);
         }
 
-        return back()->with('success', 'Password reset OTP sent.');
+        return redirect()->route('password.verify', ['email' => $request->email])->with('success', 'Password reset OTP sent.');
     }
 
     public function resetPassword(Request $request)
@@ -222,6 +222,68 @@ class AuthController extends Controller
     public function showForgotPassword()
     {
         return view('auth.forgot-password');
+    }
+
+    public function showVerifyResetOtp(Request $request)
+    {
+        return view('auth.verify-reset-otp', ['email' => $request->email]);
+    }
+
+    public function verifyResetOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'otp' => 'required|string|size:6',
+        ]);
+
+        $otpRecord = DB::table('otps')
+            ->where('email', $request->email)
+            ->where('code', $request->otp)
+            ->where('type', 'reset')
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->first();
+
+        if ($otpRecord) {
+            return view('auth.reset-password', [
+                'email' => $request->email,
+                'otp' => $request->otp
+            ]);
+        }
+
+        return back()->withErrors(['otp' => 'The provided OTP is invalid or has expired.']);
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'otp' => 'required|string|size:6',
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
+
+        $otpRecord = DB::table('otps')
+            ->where('email', $request->email)
+            ->where('code', $request->otp)
+            ->where('type', 'reset')
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->first();
+
+        if (!$otpRecord) {
+            return back()->withErrors(['otp' => 'The provided OTP is invalid or has expired.']);
+        }
+
+        $user = User::where('email', $request->email)->first();
+        if ($user) {
+            $user->update(['password' => Hash::make($request->password)]);
+
+            DB::table('otps')
+                ->where('id', $otpRecord->id)
+                ->delete();
+
+            return redirect()->route('login')->with('success', 'Password reset successfully. Please login.');
+        }
+
+        return back()->withErrors(['email' => 'User not found.']);
     }
 
     function logout(Request $request)

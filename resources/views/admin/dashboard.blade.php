@@ -114,7 +114,7 @@
                           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                       </svg>
                       @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
-                          <span style="position: absolute; top: -2px; right: -2px; background: #e74c3c; color: white; border-radius: 50%; font-size: 11px; font-weight: bold; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(231,76,60,0.3);">
+                          <span id="adminAlertBadge" style="position: absolute; top: -2px; right: -2px; background: #e74c3c; color: white; border-radius: 50%; font-size: 11px; font-weight: bold; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(231,76,60,0.3);">
                               {{ auth()->user()->unreadNotifications->count() }}
                           </span>
                       @endif
@@ -615,7 +615,22 @@
     function toggleNotifications(event) {
         event.stopPropagation();
         const dropdown = document.getElementById('notifDropdown');
-        dropdown.style.display = dropdown.style.display === 'none' || dropdown.style.display === '' ? 'block' : 'none';
+        const isOpening = dropdown.style.display === 'none' || dropdown.style.display === '';
+        dropdown.style.display = isOpening ? 'block' : 'none';
+
+        if (isOpening) {
+            const badge = document.getElementById('adminAlertBadge');
+            if (badge) {
+                badge.style.display = 'none';
+            }
+            fetch("{{ route('admin.alerts.markRead') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            }).catch(err => console.error('Error marking alerts as read:', err));
+        }
     }
 
     document.addEventListener('click', function(event) {

@@ -30,45 +30,48 @@
             </form>
           </div>
 
-          <div class="user-card">
-            <div class="user-header">
-              <div class="user-info">
-                @if(Auth::user()->avatar)
-                  <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar" style="object-fit:cover;" id="userAvatar">
-                @else
-                  <div class="avatar" id="userAvatar">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</div>
-                @endif
-                <div class="user-text">
-                  <div class="name" id="userName">{{ Auth::user()->name }}</div>
-                  <div class="email" id="userEmail">{{ Auth::user()->email }}</div>
+          <div style="display: flex; align-items: center; gap: 20px; justify-content: flex-end;">
+              @include('partials.notification-bell')
+              <div class="user-card">
+                <div class="user-header">
+                  <div class="user-info">
+                    @if(Auth::user()->avatar)
+                      <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar" style="object-fit:cover;" id="userAvatar">
+                    @else
+                      <div class="avatar" id="userAvatar">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</div>
+                    @endif
+                    <div class="user-text">
+                      <div class="name" id="userName">{{ Auth::user()->name }}</div>
+                      <div class="email" id="userEmail">{{ Auth::user()->email }}</div>
+                    </div>
+                  </div>
+                  <div class="arrow"></div>
                 </div>
-              </div>
-              <div class="arrow"></div>
-            </div>
 
-            <div class="user-links">
-               @if(Auth::user()->type === 'vendor')
-               <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
-                 <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
-                   <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <div class="user-links">
+                   @if(Auth::user()->type === 'vendor')
+                   <div class="user-link" id="myProfileBtn" onclick="openProfileModal()">
+                     <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
+                       <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <span>My Profile</span>
+                  </div>
+                  @endif
+                  <div class="user-link" onclick="toggleDarkMode()">
+                     <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
+                       <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                     </div>
+                    <span>Dark Mode</span>
+                  </div>
+                  <form id="logoutForm" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
+                  <div class="user-link" id="logoutBtn" onclick="document.getElementById('logoutForm').submit()">
+                     <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
+                       <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                     </div>
+                    <span>Logout</span>
+                  </div>
                 </div>
-                <span>My Profile</span>
               </div>
-              @endif
-              <div class="user-link" onclick="toggleDarkMode()">
-                 <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
-                   <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                 </div>
-                <span>Dark Mode</span>
-              </div>
-              <form id="logoutForm" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
-              <div class="user-link" id="logoutBtn" onclick="document.getElementById('logoutForm').submit()">
-                 <div class="icon-box" style="width:20px; height:20px; border:none; margin-right:5px;">
-                   <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                 </div>
-                <span>Logout</span>
-              </div>
-            </div>
           </div>
         </div>
 

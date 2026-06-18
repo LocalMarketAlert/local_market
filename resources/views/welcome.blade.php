@@ -12,9 +12,8 @@
     <!-- Header -->
     <header class="landing-header">
       <div class="container">
-        <div class="logo logo-img">
-          <img src="{{ asset('images/logo.png') }}" class="navbar-logo" alt="Market Pro">
-          <span class="logo-text-main">Market Pro</span>
+        <div class="logo logo-img" style="display: flex; align-items: center; gap: 25px;">
+          <img src="{{ asset('images/logo.png') }}" class="navbar-logo" alt="Market Pro" style="height: 55px !important; width: auto !important; transform: scale(2.6) translateY(8px); transform-origin: left center;" />
         </div>
         <nav class="nav">
           <a href="#about">About Us</a>
@@ -367,7 +366,7 @@
         <div class="footer-content">
           <div class="footer-col">
             <div class="logo logo-img">
-              <img src="{{ asset('images/logo.jpg') }}" alt="Market Pro Logo" class="site-logo" />
+              <img src="{{ asset('images/logo.png') }}" alt="Market Pro Logo" class="site-logo" style="width: 75px; height: auto; margin-right: 15px; vertical-align: middle;" />
               <span class="logo-text-main">Market Pro</span>
             </div>
             <p>Your trusted local market price monitor</p>
@@ -384,7 +383,7 @@
           <div class="footer-col">
             <h4>Contact Us</h4>
             <ul>
-              <li>📧 info@marketpro.com</li>
+              <li>📧 marketpro.eg@gmail.com</li>
               <li>📱 +20 123 456 7890</li>
               <li>📍 Cairo, Egypt</li>
             </ul>

@@ -5,43 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Market Pro - Reset Password</title>
+  <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-  <style>
-    .otp-container {
-      display: flex;
-      gap: 10px;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-    .otp-digit {
-      width: 50px;
-      height: 50px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 2px solid #e5e5e5;
-      background: #fafafa;
-      color: #2c3e50;
-      transition: all 0.3s ease;
-      margin-bottom: 0 !important;
-    }
-    .otp-digit:focus {
-      outline: none;
-      border-color: #e74c3c;
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.1);
-    }
-    body.dark-mode .otp-digit {
-      background: var(--input-bg);
-      color: #ececec;
-      border-color: var(--border-color);
-    }
-    body.dark-mode .otp-digit:focus {
-      background: var(--card-bg);
-      border-color: #e74c3c;
-    }
-  </style>
 </head>
 
 <body class="login-bg">
@@ -66,7 +31,7 @@
           <h1>Reset Password</h1>
           <p>Please enter the OTP sent to your email and your new password.</p>
 
-          <form id="resetPasswordForm" action="{{ url('/forgot-password/reset') }}" method="POST">
+          <form id="resetPasswordForm" action="{{ route('password.update') }}" method="POST">
             @csrf
 
             <!-- Validation Errors -->
@@ -95,22 +60,12 @@
               </div>
             @endif
 
-            <!-- Email Address (prefilled if available) -->
+            <!-- Email Address (read-only as it is verified) -->
             <label for="email">E-mail Address</label>
-            <input id="email" name="email" type="email" placeholder="Enter your email" required value="{{ old('email', request('email')) }}" />
+            <input id="email" name="email" type="email" placeholder="Enter your email" required value="{{ old('email', $email ?? request('email')) }}" readonly style="background-color: #fafafa; color: #7f8c8d; cursor: not-allowed;" />
 
-            <!-- OTP Digit Boxes -->
-            <label>Verification Code (6-digit OTP)</label>
-            <div class="otp-container">
-              <input type="text" class="otp-digit" maxlength="1" required />
-              <input type="text" class="otp-digit" maxlength="1" required />
-              <input type="text" class="otp-digit" maxlength="1" required />
-              <input type="text" class="otp-digit" maxlength="1" required />
-              <input type="text" class="otp-digit" maxlength="1" required />
-              <input type="text" class="otp-digit" maxlength="1" required />
-            </div>
-            <!-- Hidden Input to Merge OTP -->
-            <input type="hidden" name="otp" id="combinedOtp" />
+            <!-- Hidden Input for Verified OTP -->
+            <input type="hidden" name="otp" value="{{ $otp ?? request('otp') }}" />
 
             <!-- New Password -->
             <label for="password">New Password</label>
@@ -120,7 +75,7 @@
             <label for="password_confirmation">Confirm Password</label>
             <input id="password_confirmation" name="password_confirmation" type="password" placeholder="Confirm your new password" required />
 
-            <button type="submit" class="btn">Verify & Reset</button>
+            <button type="submit" class="btn">Reset Password</button>
 
             <div class="help-text">
               <a href="{{ route('login') }}">Back to Login</a>
@@ -132,53 +87,5 @@
   </div>
 
   <script src="{{ asset('js/main.js') }}"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const digits = document.querySelectorAll('.otp-digit');
-      const hiddenOtp = document.getElementById('combinedOtp');
-      const form = document.getElementById('resetPasswordForm');
-
-      digits.forEach((digit, idx) => {
-        // Only allow digit inputs
-        digit.addEventListener('input', function(e) {
-          digit.value = digit.value.replace(/[^0-9]/g, '');
-          
-          // Auto-focus next field
-          if (digit.value.length === 1 && idx < digits.length - 1) {
-            digits[idx + 1].focus();
-          }
-        });
-
-        // Focus previous field on backspace
-        digit.addEventListener('keydown', function(e) {
-          if (e.key === 'Backspace' && digit.value.length === 0 && idx > 0) {
-            digits[idx - 1].focus();
-          }
-        });
-        
-        // Clipboard copy-paste support
-        digit.addEventListener('paste', function(e) {
-          e.preventDefault();
-          const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '').substring(0, 6);
-          
-          for (let i = 0; i < pastedData.length && idx + i < digits.length; i++) {
-            digits[idx + i].value = pastedData[i];
-            if (idx + i < digits.length - 1) {
-              digits[idx + i + 1].focus();
-            }
-          }
-        });
-      });
-
-      // Merge inputs on form submit
-      form.addEventListener('submit', function(e) {
-        let otp = '';
-        digits.forEach(digit => {
-          otp += digit.value;
-        });
-        hiddenOtp.value = otp;
-      });
-    });
-  </script>
 </body>
 </html>

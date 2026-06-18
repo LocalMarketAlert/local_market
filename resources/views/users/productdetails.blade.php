@@ -244,18 +244,21 @@
                         </div>
                     </div>
 
-                    <div class="user-card">
-                        <div class="user-header">
-                            <div class="user-info">
-                                @if(Auth::user()->avatar)
-                                    <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar"
-                                        style="object-fit:cover;">
-                                @else
-                                    <div class="avatar">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</div>
-                                @endif
-                                <div class="user-text">
-                                    <div class="name">{{ Auth::user()->name }}</div>
-                                    <div class="email">{{ Auth::user()->email }}</div>
+                    <div style="display: flex; align-items: center; gap: 20px; justify-content: flex-end;">
+                        @include('partials.notification-bell')
+                        <div class="user-card">
+                            <div class="user-header">
+                                <div class="user-info">
+                                    @if(Auth::user()->avatar)
+                                        <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="avatar"
+                                            style="object-fit:cover;">
+                                    @else
+                                        <div class="avatar">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</div>
+                                    @endif
+                                    <div class="user-text">
+                                        <div class="name">{{ Auth::user()->name }}</div>
+                                        <div class="email">{{ Auth::user()->email }}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

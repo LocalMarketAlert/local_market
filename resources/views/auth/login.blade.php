@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Market Pro - Login</title>
+  <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 
@@ -100,7 +101,7 @@
             <div id="passwordError" class="error-message"></div>
 
             <div class="help-text" style="text-align:right; margin-top:-6px; margin-bottom:10px;">
-              <a onclick="openForgotModal()" style="font-size:13px; cursor:pointer;">Forgot password?</a>
+              <a href="{{ route('password.request') }}" style="font-size:13px;">Forgot password?</a>
             </div>
 
             <button type="submit" class="btn">Log in</button>
@@ -211,10 +212,6 @@
 
 
   <script src="{{ asset('js/main.js') }}"></script>
-</body>
-
-</html>
-<script src="{{ asset('js/main.js') }}"></script>
 </body>
 
 </html>
