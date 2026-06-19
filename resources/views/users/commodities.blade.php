@@ -6,6 +6,40 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Market Pro - Product Offers</title>
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <style>
+    .best-price-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+      z-index: 2;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    
+    .product-card:hover .best-price-badge {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(46, 204, 113, 0.6);
+    }
+
+    .best-price-badge svg {
+      width: 12px;
+      height: 12px;
+      stroke: white;
+      stroke-width: 3;
+      fill: none;
+    }
+  </style>
 </head>
 <body>
 
@@ -98,12 +132,18 @@
                   <span style="color:#7f8c8d; font-size:12px;">{{ $item->category_name }}</span>
                 </div>
 
-                <div class="product-price" style="font-size:18px; color:#e74c3c; margin-bottom:5px;">
-                    {{ $item->avg_price }} EGP <span style="font-size:12px; color:#7f8c8d; font-weight:normal;">avg</span>
-                    <span style="font-size:12px; color:#7f8c8d; font-weight:normal;"> • {{ $item->offers_count }} offer(s)</span>
+                <div class="product-price" style="font-size:20px; color:#2ecc71; margin-bottom:5px; font-weight:800; display:flex; align-items:baseline; gap:4px;">
+                    {{ $item->min_price }} <span style="font-size:13px; font-weight:600;">EGP</span>
+                    <span style="font-size:11px; color:#27ae60; background:rgba(46, 204, 113, 0.12); padding:2px 8px; border-radius:12px; font-weight:700; margin-left:6px; text-transform:uppercase;">Best Price</span>
                 </div>
 
-                <div style="font-size:12px; color:#7f8c8d; margin-bottom:15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; color:#7f8c8d;">
+                    <span>Avg: <strong style="color:var(--text-color);">{{ $item->avg_price }} EGP</strong></span>
+                    <span>•</span>
+                    <span>{{ $item->offers_count }} offer(s)</span>
+                </div>
+
+                <div style="font-size:11px; color:#95a5a6; margin-bottom:15px;">
                     Range: {{ $item->min_price }} EGP - {{ $item->max_price }} EGP
                 </div>
 

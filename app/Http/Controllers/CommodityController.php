@@ -34,23 +34,19 @@ class CommodityController extends Controller
 
         $allCommodities = $query->orderBy('created_at', 'desc')->get();
 
-        // Process prices for all commodities first
-        $allCommodities->transform(function ($commodity) {
-             $latestPrice = $commodity->prices->sortByDesc('date')->first();
-             $commodity->price_amount = $latestPrice ? $latestPrice->price : 0; // Use 0 for math if N/A
-             return $commodity;
-        });
-
-        // Group by commodity name
+        // Group by commodity name and calculate stats over all approved prices
         $groupedCommodities = $allCommodities->groupBy(function($item) {
             return strtolower(trim($item->commodity_name));
         })->map(function ($group) {
-            // Calculate stats for the group
-            $prices = $group->pluck('price_amount')->filter(function($val) { return $val > 0; });
+            // Get all approved prices for all commodities in the group
+            $prices = $group->flatMap(function($commodity) {
+                return $commodity->prices->pluck('price');
+            })->filter(function($val) { return $val > 0; });
             
             $minPrice = $prices->min() ?? 0;
             $maxPrice = $prices->max() ?? 0;
             $avgPrice = $prices->avg() ?? 0;
+            $offersCount = $prices->count();
             
             // Use the first item for representative data (image, category, name)
             $representative = $group->first();
@@ -62,7 +58,7 @@ class CommodityController extends Controller
                 'min_price' => $minPrice,
                 'max_price' => $maxPrice,
                 'avg_price' => round($avgPrice, 2),
-                'offers_count' => $group->count(),
+                'offers_count' => $offersCount,
                 'commodity_id' => $representative->commodity_id // Needed for favorite logic if we keep it, though favorite is per-item
             ];
         });
