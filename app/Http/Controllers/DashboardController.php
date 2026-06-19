@@ -20,7 +20,12 @@ class DashboardController extends Controller
         // Statistics
         $totalProducts = Commodity::when($isVendor, function ($q) use ($userId) {
             return $q->whereHas('prices', function ($subQ) use ($userId) {
-                $subQ->where('user_id', $userId); });
+                $subQ->where('user_id', $userId)->where('status', 'approved');
+            });
+        }, function ($q) {
+            return $q->whereHas('prices', function ($subQ) {
+                $subQ->where('status', 'approved');
+            });
         })->count();
 
         $totalFavorites = Favorite::where('user_id', $userId)->count();

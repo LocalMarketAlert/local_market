@@ -15,7 +15,9 @@ class AdminController extends Controller
         // Overview stats
         $vendorCount = User::where('type', 'vendor')->count();
         $userCount = User::count(); 
-        $productCount = Commodity::count();
+        $productCount = Commodity::whereHas('prices', function ($query) {
+            $query->where('status', 'approved');
+        })->count();
         $categoryCount = Category::count();
         $recentProducts = Commodity::with(['user', 'category'])->latest()->take(8)->get();
         $recentProducts->each(function ($commodity) {
